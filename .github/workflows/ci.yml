@@ -20,10 +20,32 @@ jobs:
       - name: Install dependencies
         run: python -m pip install -r server_endpoint/requirements.txt -r client_endpoint/requirements.txt
       - name: Check Slurm script syntax
-        run: bash -n server_endpoint/slurm/pathovision_vlm_stack.sbatch server_endpoint/slurm/pathovision_api.sbatch.example
+        # bash -n only parses its first file argument, so check each script separately.
+        run: for f in server_endpoint/slurm/pathovision_vlm_stack.sbatch server_endpoint/slurm/pathovision_api.sbatch.example; do bash -n "$f"; done
       - name: Run server and integration tests
         run: python -m unittest discover -v tests
         working-directory: server_endpoint
       - name: Run client tests
         working-directory: client_endpoint
         run: python -m unittest discover -v . "test_*.py"
+
+  training-stage:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: training_stage/skillopt_optimization/pyproject.toml
+      - name: Install SkillOpt package
+        run: python -m pip install -e training_stage/skillopt_optimization
+      - name: Check training shell script syntax
+        run: for f in training_stage/data_preprocessing/*.sh training_stage/yolo_localization/*.sh training_stage/skillopt_optimization/*.sh; do bash -n "$f"; done
+      - name: Validate Teacher/Student Prompt and Skill snapshots
+        working-directory: training_stage/skillopt_optimization
+        run: python run.py vlm-inputs validate
+      - name: Run SkillOpt tests
+        working-directory: training_stage/skillopt_optimization
+        run: PYTHONPATH=.:tests python -m unittest discover -v -s tests

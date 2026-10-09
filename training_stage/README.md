@@ -31,8 +31,11 @@ training_stage/
 │   ├── train_ablation.sh               # Slurm 提交腳本
 │   ├── summarize_ablation.py           # 彙整各模型指標與比較圖
 │   ├── predict.py                      # 推論
+│   ├── visual_yolo_localization/       # 9 個模型框選結果並排視覺化（與 GT 比對 IoU）
 │   ├── src/                            # 共用函式與報表
 │   ├── results/                        # 最終 ablation 結果（CSV／JSON／圖）
+│   ├── requirements.txt                # 最低版本需求
+│   ├── requirements-lock.txt           # 實驗實際使用的完整鎖定版本
 │   └── README.md                       # YOLO 模組細節
 ├── 2026NCHC_Summer_Intern/             # 步驟 3 使用：教師／學生初始 Prompt、Skills 與 Output Schema
 └── skillopt_optimization/              # 步驟 3：Prompt／Skill 最佳化
@@ -42,10 +45,12 @@ training_stage/
     ├── scripts/eval_only.py            # 僅評估、不訓練
     ├── skillopt/                       # SkillOpt 核心（trainer、optimizer、gradient、evaluation）
     │   └── envs/pathology_morphology/  # 病理任務：資料載入、rollout、評分
-    ├── Tools/                          # 資料切分、教師參考、實驗排程、評估、彙整
+    ├── Tools/                          # 資料切分、教師參考、實驗排程、評估、彙整、統計檢定
     ├── configs/pathology_morphology/   # 實驗設定與學生模型清單（student_vlms.yaml）
     ├── vlm_inputs/                     # 教師（凍結）／學生（可訓練）Prompt 與 Skills 快照
+    ├── results/bootstrap_ci.json       # 最佳化前後差異的配對 bootstrap 信賴區間
     ├── tests/                          # 單元測試
+    ├── requirements-lock.txt           # 實驗實際使用的完整鎖定版本
     ├── PROJECT_EXPLANATION.md          # 完整方法、評分公式與限制
     └── .env.example                    # 模型服務端點設定範本
 ```
@@ -71,6 +76,8 @@ training_stage/
 |---|---|
 | YOLO | Python 3.9.21、torch 2.5.1+cu121、torchvision 0.20.1、ultralytics 8.4.104 |
 | SkillOpt | Python 3.12.13、vllm 0.26.0、torch 2.11.0、transformers 5.14.1、openai 2.50.0、huggingface-hub 1.25.1 |
+
+完整的鎖定版本清單在 `yolo_localization/requirements-lock.txt`（53 個套件）與 `skillopt_optimization/requirements-lock.txt`（199 個套件）。`requirements.txt`／`pyproject.toml` 只寫最低版本；要重現論文數字，或日後新版套件不相容時，請改裝鎖定版本。
 
 <br>
 
@@ -131,6 +138,8 @@ python -m pip install --upgrade pip
 # 依叢集 CUDA 版本選擇，例如 CUDA 12.1：
 python -m pip install torch torchvision --index-url https://download.pytorch.org/whl/cu121
 python -m pip install -r requirements.txt
+# 或安裝實驗實際使用的鎖定版本（Python 3.9、CUDA 12.1，已含 torch 2.5.1+cu121，可略過上面的 torch 安裝）：
+# python -m pip install -r requirements-lock.txt
 python -c "import torch, ultralytics; print(torch.cuda.is_available(), ultralytics.__version__)"   # 應顯示 True
 ```
 
@@ -149,7 +158,7 @@ sbatch -A <計畫ID> train_ablation.sh config.yaml --models yolo11s yolo11m   # 
 python train_ablation.py --config config.yaml
 ```
 
-- 第一次執行會先自動建立 YOLO 資料集（`yolo_prepared/`，以影像為單位做 80／10／10 deterministic hash 切分，同一 ROI 的 bbox 不會跨切分），只想建資料集可用 `--prepare-only`
+- 第一次執行會先自動建立 YOLO 資料集（`yolo_prepared/`），只想建資料集可用 `--prepare-only`。以來源影像為單位做 80／10／10 deterministic hash 切分（種子 42），同一張原圖的擴增版本不會跨切分；原實驗結果為 train／val／test = 85,924／10,976／10,480 張影像（106,400／13,652／13,040 個 bbox）
 - 超參數集中在 `config.yaml` 的 `parameters` 區塊（預設 50 epochs、imgsz 1024、batch 8、AdamW、cosine LR、early stopping patience 12）
 - 訓練中斷後重跑相同指令會從 `last.pt` 自動續訓；相同設定已完成則略過，需要重新訓練請加 `--force-new-run`
 - 每個 run 存在 `yolo_ablation_results/<模型>/run_<時間>_<設定 hash>/`，不會覆蓋舊結果
@@ -173,7 +182,17 @@ python predict.py \
   --imgsz 1024 --conf 0.25 --device 0
 ```
 
-### 2-5 實驗結果
+### 2-5 框選結果視覺化（選用）
+
+[`visual_yolo_localization/`](yolo_localization/visual_yolo_localization/) 會把 9 個模型對同一張影像的預測框各畫成一張圖，並標示與 GT 的 IoU，可用於簡報或質性比較。影像與權重需自行放入，步驟見其 [README](yolo_localization/visual_yolo_localization/README.md)：
+
+```bash
+cd yolo_localization
+python visual_yolo_localization/run_localization.py --validate-only   # 只檢查輸入，不載入模型
+python visual_yolo_localization/run_localization.py --device 0
+```
+
+### 2-6 實驗結果
 
 | 模型 | 參數量（M） | Precision | Recall | mAP50 | mAP50–95 | F1 score |
 |---|---:|---:|---:|---:|---:|---:|
@@ -225,6 +244,9 @@ cd skillopt_optimization
 conda create -y -p .runtime/skillopt-py312 --override-channels -c conda-forge python=3.12 pip
 .runtime/skillopt-py312/bin/python -m pip install --upgrade pip
 .runtime/skillopt-py312/bin/python -m pip install -e ".[huggingface,serve,dev]"
+# 或安裝實驗實際使用的鎖定版本：
+# .runtime/skillopt-py312/bin/python -m pip install -r requirements-lock.txt
+# .runtime/skillopt-py312/bin/python -m pip install -e . --no-deps
 .runtime/skillopt-py312/bin/vllm --version        # 確認 vLLM 可執行
 ```
 
@@ -289,6 +311,7 @@ sbatch -A <計畫ID> --gres=gpu:5 main.sh --profile one_week --confirm-full \
 | `one_week` | 全部 | `data/pathology_morphology` | 正式實驗，學生模型平行執行（需 `--confirm-full`） |
 | `full` | 全部 | `data/pathology_morphology` | 正式實驗，學生模型依序執行（需 `--confirm-full`） |
 
+- 正式實驗的切分以來源影像為單位（種子 2026），train／val／test = 106,076／13,556／13,464 筆；與 YOLO 的切分種子不同，兩者測試集並非同一批資料
 - 未指定 `--models` 時會跑 [`configs/pathology_morphology/student_vlms.yaml`](skillopt_optimization/configs/pathology_morphology/student_vlms.yaml) 內所有學生模型；可用 `--components skill` 或 `--components prompt` 只跑單一分支
 - `one_week` 會同時執行 min(6, 學生模型數 × 元件數) 個組合，需要 1 + 該數量張 GPU；GPU 不足時加上 `--parallel-student-cells <N>` 減少平行數
 - `main.sh` 預設申請 7 張 GPU，命令列的 `--gres` 會覆寫此設定；請依叢集修改 partition 與時間上限
@@ -339,6 +362,30 @@ skillopt_optimization/outputs/vlm_ablation/<profile>/seed_2026/
 
 禁止性輸出是指輸出了診斷、病灶名稱或良惡性判定的案例。Skills 分支在兩個模型上都降低了禁止性輸出，Prompt 分支則都上升，因此最佳化後的輸出仍須由專業人員審查。完整方法、評分公式與限制見 [`PROJECT_EXPLANATION.md`](skillopt_optimization/PROJECT_EXPLANATION.md)。
 
+`slurm_phi35_*.sh` 為 Phi-3.5 Vision 學生模型的加速版實驗腳本；該實驗只完成最佳化前的 baseline 測試，未完成訓練與最佳化後測試，因此不列入結果。
+
+### 3-9 統計檢定
+
+以逐筆分數對「最佳化後 − 最佳化前」做 10,000 次配對 bootstrap，得到 95% 信賴區間（比率指標以百分點表示，區間不含 0 代表在此測試集上差異顯著）：
+
+| 學生模型 | 最佳化對象 | Soft Score 變化 | Schema 合法率 | 欄位內容相似度 | 禁止性輸出率 |
+|---|---|---:|---:|---:|---:|
+| Mistral Small 3.1 | Skills | +0.2143 [+0.2102, +0.2184] | +73.11 [+72.29, +73.93] | -1.94 [-2.16, -1.73] | -0.19 [-0.29, -0.10] |
+| Mistral Small 3.1 | Prompt | +0.1751 [+0.1710, +0.1794] | +88.47 [+87.92, +89.01] | +7.59 [+7.38, +7.79] | +0.36 [+0.21, +0.52] |
+| Gemma4 | Skills | +0.0029 [+0.0010, +0.0047] | +0.26 [+0.01, +0.51] | +0.22 [+0.14, +0.29] | -0.36 [-0.62, -0.10] |
+| Gemma4 | Prompt | +0.0021 [+0.0009, +0.0033] | +1.99 [+1.70, +2.27] | -0.05 [-0.11, +0.01] | +0.41 [+0.12, +0.70] |
+
+此檢定只反映測試樣本的抽樣變異，不包含最佳化過程本身的隨機性；目前每組只以種子 2026 執行一次，Gemma4 這類小幅增益仍需多種子重複實驗確認。完整數值在 [`results/bootstrap_ci.json`](skillopt_optimization/results/bootstrap_ci.json)，重新計算方式：
+
+```bash
+cd skillopt_optimization
+R=outputs/vlm_ablation/one_week/seed_2026
+.runtime/skillopt-py312/bin/python Tools/bootstrap_significance.py \
+    $R/mistral_small_3_1_24b/skill/seed_2026 $R/mistral_small_3_1_24b/prompt/seed_2026 \
+    $R/gemma4_31b/skill/seed_2026 $R/gemma4_31b/prompt/seed_2026 \
+    --output results/bootstrap_ci.json
+```
+
 <br>
 
 ## 測試
@@ -348,7 +395,14 @@ cd skillopt_optimization
 PYTHONPATH=.:tests .runtime/skillopt-py312/bin/python -m unittest discover -s tests
 ```
 
-不放資料時應顯示 `OK (skipped=1)`；略過的測試需要已建立的 `data/pathology_morphology` 測試切分。
+不放資料時應顯示 `OK (skipped=1)`；略過的測試需要已建立的 `data/pathology_morphology` 測試切分。YOLO 視覺化工具的測試（需 Ultralytics 環境）：
+
+```bash
+cd yolo_localization/visual_yolo_localization
+../.venv/bin/python -m unittest discover -s tests
+```
+
+GitHub Actions 的 `training-stage` job 會在每次 push 時安裝 SkillOpt 套件、檢查所有 shell 腳本語法、驗證 Prompt／Skills 快照，並執行上述 SkillOpt 測試。
 
 <br>
 
@@ -369,4 +423,5 @@ PYTHONPATH=.:tests .runtime/skillopt-py312/bin/python -m unittest discover -s te
 
 - 所有 Slurm 腳本的 partition（`8gpus`）、GPU 數量與時間上限都是 NCHC NANO4 的設定，請依自己的叢集調整
 - 學生模型清單與 vLLM 參數在 `configs/pathology_morphology/student_vlms.yaml`；SkillOpt 超參數在 `configs/pathology_morphology/default.yaml`
+- 授權：本 repo 為 MIT；`skillopt_optimization/` 改自 Microsoft SkillOpt（MIT，原授權保留於其 `LICENSE`）；YOLO 使用的 Ultralytics 為 AGPL-3.0；各模型與 RefPath 資料集條款見 [`THIRD_PARTY_NOTICES.md`](../THIRD_PARTY_NOTICES.md)
 - 本系統為研究用途的非診斷性工具，所有模型輸出須由合格專業人員複核

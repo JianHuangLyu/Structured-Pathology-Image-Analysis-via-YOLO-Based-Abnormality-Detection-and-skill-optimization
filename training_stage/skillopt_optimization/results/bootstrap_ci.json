@@ -1,0 +1,162 @@
+[
+  {
+    "cell": "outputs/vlm_ablation/one_week/seed_2026/mistral_small_3_1_24b/skill/seed_2026",
+    "n_items": 13464,
+    "n_boot": 10000,
+    "seed": 2026,
+    "metrics": {
+      "soft": {
+        "baseline_mean": 0.05426895483270257,
+        "final_mean": 0.2685210030778571,
+        "delta": 0.21425204824515454,
+        "ci95_low": 0.21024724184050375,
+        "ci95_high": 0.2183534822652951,
+        "p_value": 0.0
+      },
+      "schema_validity": {
+        "baseline_mean": 0.1021984551396316,
+        "final_mean": 0.8332590612002376,
+        "delta": 0.7310606060606061,
+        "ci95_low": 0.7228906714200832,
+        "ci95_high": 0.7393048128342246,
+        "p_value": 0.0
+      },
+      "field_value_similarity": {
+        "baseline_mean": 0.20375206689473366,
+        "final_mean": 0.18433489547127258,
+        "delta": -0.019417171423461027,
+        "ci95_low": -0.021608560115508855,
+        "ci95_high": -0.017267045847483505,
+        "p_value": 0.0
+      },
+      "prohibited_output": {
+        "baseline_mean": 0.002748068924539513,
+        "final_mean": 0.0008169934640522876,
+        "delta": -0.0019310754604872252,
+        "ci95_low": -0.002896613190730838,
+        "ci95_high": -0.0009655377302436126,
+        "p_value": 0.0
+      }
+    }
+  },
+  {
+    "cell": "outputs/vlm_ablation/one_week/seed_2026/mistral_small_3_1_24b/prompt/seed_2026",
+    "n_items": 13464,
+    "n_boot": 10000,
+    "seed": 2026,
+    "metrics": {
+      "soft": {
+        "baseline_mean": 0.01903404822824916,
+        "final_mean": 0.19418227196883744,
+        "delta": 0.17514822374058825,
+        "ci95_low": 0.17102467285736728,
+        "ci95_high": 0.17938462650874107,
+        "p_value": 0.0
+      },
+      "schema_validity": {
+        "baseline_mean": 0.10828877005347594,
+        "final_mean": 0.9929441473559121,
+        "delta": 0.8846553773024362,
+        "ci95_low": 0.8792335115864528,
+        "ci95_high": 0.8900772430184195,
+        "p_value": 0.0
+      },
+      "field_value_similarity": {
+        "baseline_mean": 0.19498402960384134,
+        "final_mean": 0.27087233967424923,
+        "delta": 0.07588831007040786,
+        "ci95_low": 0.07384991566452877,
+        "ci95_high": 0.07787915871857996,
+        "p_value": 0.0
+      },
+      "prohibited_output": {
+        "baseline_mean": 0.002599524658348188,
+        "final_mean": 0.006238859180035651,
+        "delta": 0.003639334521687463,
+        "ci95_low": 0.0020796197266785502,
+        "ci95_high": 0.005199049316696376,
+        "p_value": 0.0
+      }
+    }
+  },
+  {
+    "cell": "outputs/vlm_ablation/one_week/seed_2026/gemma4_31b/skill/seed_2026",
+    "n_items": 13464,
+    "n_boot": 10000,
+    "seed": 2026,
+    "metrics": {
+      "soft": {
+        "baseline_mean": 0.42718054484413,
+        "final_mean": 0.4300372807869747,
+        "delta": 0.002856735942844663,
+        "ci95_low": 0.0010439655253837211,
+        "ci95_high": 0.004679080453218777,
+        "p_value": 0.0022
+      },
+      "schema_validity": {
+        "baseline_mean": 0.9568478906714201,
+        "final_mean": 0.9594474153297683,
+        "delta": 0.002599524658348188,
+        "ci95_low": 0.00014854426619132502,
+        "ci95_high": 0.005124777183600713,
+        "p_value": 0.0424
+      },
+      "field_value_similarity": {
+        "baseline_mean": 0.3376303536900831,
+        "final_mean": 0.3397829016983057,
+        "delta": 0.002152548008222528,
+        "ci95_low": 0.0013839937281213285,
+        "ci95_high": 0.0028904911994306046,
+        "p_value": 0.0
+      },
+      "prohibited_output": {
+        "baseline_mean": 0.015522875816993464,
+        "final_mean": 0.011957813428401664,
+        "delta": -0.0035650623885918,
+        "ci95_low": -0.006164587046939988,
+        "ci95_high": -0.0009655377302436126,
+        "p_value": 0.005
+      }
+    }
+  },
+  {
+    "cell": "outputs/vlm_ablation/one_week/seed_2026/gemma4_31b/prompt/seed_2026",
+    "n_items": 13464,
+    "n_boot": 10000,
+    "seed": 2026,
+    "metrics": {
+      "soft": {
+        "baseline_mean": 0.16696302036501803,
+        "final_mean": 0.16909405149411524,
+        "delta": 0.0021310311290971898,
+        "ci95_low": 0.0009038543251176516,
+        "ci95_high": 0.003337864230613332,
+        "p_value": 0.0006
+      },
+      "schema_validity": {
+        "baseline_mean": 0.9535056446821153,
+        "final_mean": 0.9734105763517529,
+        "delta": 0.01990493166963755,
+        "ci95_low": 0.017008318478906714,
+        "ci95_high": 0.022653000594177065,
+        "p_value": 0.0
+      },
+      "field_value_similarity": {
+        "baseline_mean": 0.251403975332729,
+        "final_mean": 0.250910416479504,
+        "delta": -0.0004935588532250086,
+        "ci95_low": -0.001130989329966464,
+        "ci95_high": 0.00013454951370992345,
+        "p_value": 0.1262
+      },
+      "prohibited_output": {
+        "baseline_mean": 0.014854426619132501,
+        "final_mean": 0.01893939393939394,
+        "delta": 0.004084967320261438,
+        "ci95_low": 0.0011883541295306002,
+        "ci95_high": 0.006981580510992276,
+        "p_value": 0.006
+      }
+    }
+  }
+]

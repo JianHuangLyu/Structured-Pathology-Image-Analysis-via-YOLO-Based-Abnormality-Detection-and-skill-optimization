@@ -43,6 +43,8 @@ python -m pip install -r requirements.txt
 
 HPC 上請先安裝符合叢集 CUDA/module 的 PyTorch，再裝其餘 requirements。
 
+要完全重現實驗結果，改用實際使用的鎖定版本（Python 3.9、CUDA 12.1）：`python -m pip install -r requirements-lock.txt`。
+
 ## 資料路徑
 
 `config.yaml` 預設讀取：

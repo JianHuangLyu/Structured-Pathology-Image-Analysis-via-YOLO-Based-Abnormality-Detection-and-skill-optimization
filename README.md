@@ -14,7 +14,8 @@
 - Project Author：Jian Huang Lyu
 - Email: a7929771@gmail.com
 - [Demo](https://youtu.be/1BliE2S8V1c)
-- [Presentation](Intern%20Presentation/NCHC_Intern_Presentation.pptx)
+- [Presentation](Intern_Presentation/NCHC_Intern_Presentation.pptx)
+- License：[MIT](LICENSE)；第三方程式、模型與資料集授權見 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)
 
 <br>
 
@@ -32,16 +33,19 @@
 
 ### 一、資料前處理
 
-本專案以 RefPath 病理視覺定位資料為想法去延伸。原始資料提供病理影像、框選區域的病理描述描述及 bounding box座標；本專案再額外整理成 YOLO可接受的格式再進行定位模型訓練與評估所需記錄。所列的專案處理後切分如下：
+本專案以 RefPath 病理視覺定位資料為想法去延伸。原始資料提供病理影像、框選區域的病理描述及 bounding box 座標；本專案經合併去重與翻轉擴增（原圖、左右、上下、上下＋左右）後共 133,096 筆記錄，再分別整理成 YOLO 定位訓練與 SkillOpt 最佳化所需的格式
 
-| 資料 | 資料數 | 比例 |
-|---|---:|---:|
-| 訓練集 | 106,076 | 79.70% |
-| 驗證集 | 13,556 | 10.19% |
-| 測試集 | 13,464 | 10.12% |
-| 合計 | 133,096 | 100% |
+兩部分都以「來源影像」為單位切分（共 26,845 組），同一張原圖及其擴增版本只會出現在同一個切分，避免資料洩漏；但兩者使用不同的隨機種子，**測試集並非同一批資料**：
 
-涵蓋內容包括肺癌、乳癌、腎癌與淋巴結轉移相關病理醫學影像。上述數量是本專案經data augmentation與整理後的記錄數，不等同於 RefPath 官方公布的原始資料數目
+| 資料 | YOLO 影像數 | YOLO bbox 數 | SkillOpt 記錄數 |
+|---|---:|---:|---:|
+| 訓練集 | 85,924（80.02%） | 106,400（79.94%） | 106,076（79.70%） |
+| 驗證集 | 10,976（10.22%） | 13,652（10.26%） | 13,556（10.19%） |
+| 測試集 | 10,480（9.76%） | 13,040（9.80%） | 13,464（10.12%） |
+| 合計 | 107,380 | 133,092 | 133,096 |
+| 切分種子 | 42 | 42 | 2026 |
+
+YOLO 一張影像可含多個 bbox，並移除 4 筆重複標註；SkillOpt 以每個 bbox 記錄為一筆分析樣本。涵蓋內容包括肺癌、乳癌、腎癌與淋巴結轉移相關病理醫學影像。上述數量是本專案經 data augmentation 與整理後的記錄數，不等同於 RefPath 官方公布的原始資料數目
 
 <br>
 
@@ -104,6 +108,22 @@ Mistral 的輸出格式改善幅度最明顯；禁止性輸出（直接輸出診
 | Mistral Small 3.1 | Prompt | 19.50% | 27.09% | +7.59 個百分點 |
 | Gemma4 | Skills | 33.76% | 33.98% | +0.22 個百分點 |
 | Gemma4 | Prompt | 25.14% | 25.09% | -0.05 個百分點 |
+
+</details>
+
+<details>
+<summary>查看統計檢定（配對 bootstrap 95% 信賴區間）</summary>
+
+以同一份測試集 13,464 筆的逐筆分數，對「最佳化後 − 最佳化前」做 10,000 次配對 bootstrap 重抽樣。區間不含 0 代表在此測試集上差異顯著；比率指標以百分點表示
+
+| 學生模型 | 最佳化對象 | Soft Score 變化 | Schema 合法率 | 欄位內容相似度 | 禁止性輸出率 |
+|---|---|---:|---:|---:|---:|
+| Mistral Small 3.1 | Skills | +0.2143 [+0.2102, +0.2184] | +73.11 [+72.29, +73.93] | -1.94 [-2.16, -1.73] | -0.19 [-0.29, -0.10] |
+| Mistral Small 3.1 | Prompt | +0.1751 [+0.1710, +0.1794] | +88.47 [+87.92, +89.01] | +7.59 [+7.38, +7.79] | +0.36 [+0.21, +0.52] |
+| Gemma4 | Skills | +0.0029 [+0.0010, +0.0047] | +0.26 [+0.01, +0.51] | +0.22 [+0.14, +0.29] | -0.36 [-0.62, -0.10] |
+| Gemma4 | Prompt | +0.0021 [+0.0009, +0.0033] | +1.99 [+1.70, +2.27] | -0.05 [-0.11, +0.01] | +0.41 [+0.12, +0.70] |
+
+Gemma4 的 Soft Score 增幅雖小，但在此測試集上仍顯著；Gemma4 Prompt 分支的欄位內容相似度變化不顯著。此檢定只反映測試樣本的抽樣變異，**不包含最佳化過程本身的隨機性**（目前每組僅以單一種子 2026 執行一次），結論仍需多種子重複實驗確認。計算程式為 [`training_stage/skillopt_optimization/Tools/bootstrap_significance.py`](training_stage/skillopt_optimization/Tools/bootstrap_significance.py)
 
 </details>
 
@@ -185,7 +205,11 @@ Project/
 │   ├── data_preprocessing/          # RefPath 合併、裁切與翻轉擴增
 │   ├── yolo_localization/           # 9 個 YOLO 變體 ablation 訓練與評估
 │   └── skillopt_optimization/       # 教師引導的學生 Prompt／Skill 最佳化
+├── System_Visualization/            # 系統操作畫面截圖
+├── Intern_Presentation/             # 實習成果簡報
 ├── .github/workflows/ci.yml
+├── LICENSE                          # MIT
+├── THIRD_PARTY_NOTICES.md           # 第三方程式、模型與資料集授權
 └── README.md
 ```
 
@@ -368,6 +392,8 @@ GitHub Actions 會在 push 與 pull request 時執行相同的依賴安裝、Slu
 - Teacher 與 Student 仍可能產生幻覺或未被影像支持的描述
 - Schema 合法只能證明格式正確，不能證明內容具臨床正確性
 - 目前評估依賴教師參考與自動指標，仍需病理專家進行外部驗證
+- YOLO 與 SkillOpt 每組設定都只以單一隨機種子訓練一次，尚未量化不同種子間的變異；Gemma4 這類小幅增益需以多種子重複實驗確認
+- YOLO 與 SkillOpt 使用不同的資料切分種子，兩者的測試集並非同一批影像，目前沒有端到端（定位→分析）的整體評估
 - 後續可加入專家盲評、跨資料集泛化測試、校準分析與臨床流程可用性研究
 - 系統應持續維持「可見形態描述」與「正式醫療診斷」之間的明確界線
 
@@ -375,7 +401,8 @@ GitHub Actions 會在 push 與 pull request 時執行相同的依賴安裝、Slu
 
 ## 文件導覽📃
 
-- [`NCHC_Intern_Presentation.pptx`](Intern%20Presentation/NCHC_Intern_Presentation.pptx)：實習成果簡報
+- [`NCHC_Intern_Presentation.pptx`](Intern_Presentation/NCHC_Intern_Presentation.pptx)：實習成果簡報
+- [`System_Visualization/README.MD`](System_Visualization/README.MD)：系統操作畫面
 - [`training_stage/README.md`](training_stage/README.md)：資料前處理、YOLO 訓練與 SkillOpt 最佳化的環境建置與執行
 - [`client_endpoint/README.md`](client_endpoint/README.md)：Windows 使用者端安裝與操作
 - [`server_endpoint/README.md`](server_endpoint/README.md)：NCHC Server 端獨立部署
@@ -383,6 +410,7 @@ GitHub Actions 會在 push 與 pull request 時執行相同的依賴安裝、Slu
 - [`server_endpoint/Localization_model/README.md`](server_endpoint/Localization_model/README.md)：YOLO 權重包與 SHA-256
 - [`server_endpoint/TECHNOLOGY_STACK.md`](server_endpoint/TECHNOLOGY_STACK.md)：技術棧
 - [`server_endpoint/docs/PROJECT_GUIDE.md`](server_endpoint/docs/PROJECT_GUIDE.md)：維運、交接與資料治理
+- [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md)：第三方授權（含 Ultralytics AGPL-3.0 注意事項）
 
 <br>
 
