@@ -53,12 +53,12 @@
 
 | 模型 | 參數量（M） | Precision | Recall | mAP50 | mAP50–95 | F1 score |
 |---|---:|---:|---:|---:|---:|---:|
-| YOLOv8n | 0.31 | 68.6% | 77.6% | 77.8% | 63.8% | 0.728 |
-| YOLOv8s | 11.2 | 66.7% | 78.0% | 73.7% | 61.2% | 0.727 |
-| YOLOv8m | 25.9 | 74.0% | 79.6% | 81.8% | 68.8% | 0.767 |
+| YOLOv8n | 3.0 | 68.7% | 77.6% | 77.8% | 63.8% | 0.729 |
+| YOLOv8s | 11.1 | 66.7% | 80.0% | 73.7% | 61.2% | 0.727 |
+| YOLOv8m | 25.8 | 74.0% | 79.6% | 81.8% | 68.8% | 0.767 |
 | YOLO11n | 2.6 | 74.9% | 79.5% | 84.4% | 68.8% | 0.771 |
-| **YOLO11s** | **9.5** | **77.2%** | <ins>80.3%</ins> | <ins>86.5%</ins> | <ins>71.8%</ins> | <ins>0.787</ins> |
-| **YOLO11m** | **20.1** | <ins>76.8%</ins> | **81.7%** | **86.6%** | **72.6%** | **0.792** |
+| **YOLO11s** | **9.4** | **77.2%** | <ins>80.3%</ins> | <ins>86.5%</ins> | <ins>71.8%</ins> | <ins>0.787</ins> |
+| **YOLO11m** | **20.0** | <ins>76.8%</ins> | **81.7%** | **86.6%** | **72.6%** | **0.792** |
 | YOLO26n | 2.4 | 74.9% | 78.4% | 83.9% | 68.2% | 0.766 |
 | YOLO26s | 9.5 | 76.0% | 79.8% | 85.2% | 70.1% | 0.779 |
 | YOLO26m | 20.4 | 72.1% | 77.4% | 80.5% | 64.8% | 0.746 |
@@ -86,14 +86,14 @@ Soft Score 綜合評估以下面向：
 
 #### SkillOpt實驗結果
 
-| 學生模型 | 最佳化對象 | Soft Score | Schema 合法率 | 禁止性輸出案例數 |
-|---|---|---:|---:|---:|
-| Mistral Small 3.1 | Skills | 0.0543 → 0.2685 | 10.22% → 83.33% | 12,088 → 2,245 |
-| Mistral Small 3.1 | Prompt | 0.0190 → 0.1942 | 10.83% → 99.29% | 12,006 → 95 |
-| Gemma4 | Skills | 0.4272 → 0.4300 | 95.68% → 95.94% | 581 → 546 |
-| Gemma4 | Prompt | 0.1670 → 0.1691 | 95.35% → 97.34% | 626 → 358 |
+| 學生模型 | 最佳化對象 | Soft Score | Schema 合法率 | Schema 違規案例數 | 禁止性輸出案例數 |
+|---|---|---:|---:|---:|---:|
+| Mistral Small 3.1 | Skills | 0.0543 → 0.2685 | 10.22% → 83.33% | 12,088 → 2,245 | 37 → 11 |
+| Mistral Small 3.1 | Prompt | 0.0190 → 0.1942 | 10.83% → 99.29% | 12,006 → 95 | 35 → 84 |
+| Gemma4 | Skills | 0.4272 → 0.4300 | 95.68% → 95.94% | 581 → 546 | 209 → 161 |
+| Gemma4 | Prompt | 0.1670 → 0.1691 | 95.35% → 97.34% | 626 → 358 | 200 → 255 |
 
-Mistral 的輸出格式與禁止性內容改善幅度最明顯；Gemma4 的baseline Schema 合法率表現不錯，因此增益較小。欄位內容相似度並非所有設定都同步上升，顯示「格式更正確」不等於「內容一定更接近教師」，仍需專業人員進行後續驗證
+Mistral 的輸出格式改善幅度最明顯；禁止性輸出（直接輸出診斷、病灶名稱或良惡性判定）在 Skills 分支下降、Prompt 分支反而上升；Gemma4 的baseline Schema 合法率表現不錯，因此增益較小。欄位內容相似度並非所有設定都同步上升，顯示「格式更正確」不等於「內容一定更接近教師」，仍需專業人員進行後續驗證
 
 <details>
 <summary>查看欄位內容相似度完整結果</summary>
@@ -181,6 +181,10 @@ Project/
 │   ├── docs/                        # 維運與交接文件
 │   ├── requirements.txt
 │   └── TECHNOLOGY_STACK.md
+├── training_stage/                  # 部署前的資料前處理、YOLO 訓練與 Prompt／Skill 最佳化
+│   ├── data_preprocessing/          # RefPath 合併、裁切與翻轉擴增
+│   ├── yolo_localization/           # 9 個 YOLO 變體 ablation 訓練與評估
+│   └── skillopt_optimization/       # 教師引導的學生 Prompt／Skill 最佳化
 ├── .github/workflows/ci.yml
 └── README.md
 ```
@@ -372,6 +376,7 @@ GitHub Actions 會在 push 與 pull request 時執行相同的依賴安裝、Slu
 ## 文件導覽📃
 
 - [`NCHC_Intern_Presentation.pptx`](Intern%20Presentation/NCHC_Intern_Presentation.pptx)：實習成果簡報
+- [`training_stage/README.md`](training_stage/README.md)：資料前處理、YOLO 訓練與 SkillOpt 最佳化的環境建置與執行
 - [`client_endpoint/README.md`](client_endpoint/README.md)：Windows 使用者端安裝與操作
 - [`server_endpoint/README.md`](server_endpoint/README.md)：NCHC Server 端獨立部署
 - [`server_endpoint/Student_model/README.md`](server_endpoint/Student_model/README.md)：學生模型下載、放置與驗證

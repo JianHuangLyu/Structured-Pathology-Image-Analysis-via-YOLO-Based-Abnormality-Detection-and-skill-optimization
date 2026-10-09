@@ -1,0 +1,15 @@
+# Datasets are obtained separately; keep only the layout README
+intern_dataset/*
+!intern_dataset/README.md
+
+# YOLO prepared datasets, runs, and weights
+yolo_localization/.venv/
+yolo_localization/yolo_prepared/
+yolo_localization/yolo_ablation_results/
+yolo_localization/predictions/
+*.pt
+
+# Slurm logs
+output-*.txt
+error-*.txt
+skillopt_optimization/data/

@@ -1,0 +1,11 @@
+.env
+.venv/
+.runtime/
+__pycache__/
+*.py[cod]
+models/
+outputs/
+data/pathology_morphology/images/
+data/pathology_morphology/references/
+data/pathology_morphology/*/items.json
+data/pathology_morphology/*manifest.json

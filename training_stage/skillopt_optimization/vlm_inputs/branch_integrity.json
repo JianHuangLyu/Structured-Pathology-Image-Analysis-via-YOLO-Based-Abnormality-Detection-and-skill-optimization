@@ -1,0 +1,442 @@
+{
+  "version": 1,
+  "created_at_utc": "2026-07-31T17:18:57.861882+00:00",
+  "source_root": "../2026NCHC_Summer_Intern",
+  "source_files": {
+    "Prompt/Global_Rules.md": "c959301a3529a2280a484212432ceca3255ad67e657ca9f62cf608e4f802cda1",
+    "Prompt/Output_Field_Skill_Mapping.yaml": "6e8d21d4a5f93c1df73477126b656b72cd50744eabc4838ab0ec8320da65a502",
+    "Prompt/Output_Schema.json": "2f5cdea3ab8846bef8e17dc9cf1715511e330d4129feb4410d974fda1006134c",
+    "Prompt/Prompt.md": "e4215c9be86ce2d9c022c76f49146571d9b93e63bdccebe0d668d42bebcb85d1",
+    "Prompt/Revision_Map.md": "d5c759f5279bc5dc15e7e40c0b04359178f7b62034fcae2355de8b75b8f60651",
+    "Prompt/SkillOpt_Config.yaml": "b933ce6b474b375ae7264c59113eb166ed6b23cc90b29ab7942abdddbd75b0a0",
+    "Prompt/SkillOpt_Evaluation_Schema.json": "5d5449e9102b23c5651291af8d7060c852b2211474eb4e45495199327f13b99c",
+    "Prompt/Skill_Registry.yaml": "739b69daafc414bca4921a83f248362fffa37779d0beff77d4d392fdbce35a02",
+    "Prompt/Skills_Integrity.json": "84bb21f0408e8cc3a2a784841a59e745975fc33b906efb49421096fcd37e42cd",
+    "Skills/Bone_Cartilage_and_Osteoid_Morphology.md": "61002aefe7f0060d9b655d48899e0850cc2d98291d1eb3c5607f6745e5a431f9",
+    "Skills/Cell_Death_Mitotic_Activity_and_Deposition_Analysis.md": "2c3af612996d76a4286b08b31aa127e9f046061d71b6ecd35a987f82dc87dae3",
+    "Skills/Cellular_Cytoplasmic_and_Nuclear_Morphology.md": "08b98e1d2e8853465d20a885056ab70ec9331fc311aa709659dabb29df926fca",
+    "Skills/Epithelial_and_Glandular_Architecture.md": "929976c9584dbdcc37f0b60d0df12a5c0ee8b3e21df92216b6eb960b02d3f571",
+    "Skills/Extracellular_Matrix_and_Stromal_Morphology.md": "1dbba2d04a41ab22e45c0637f8178e626646f99b6f4347310d782bbb82e820cf",
+    "Skills/General_Tissue_Architecture_Analysis.md": "0b580b11b0b309346787c4ae7dcc78505bbe67a325f6e42b689c3940edb726f5",
+    "Skills/Inflammation_and_Immune_Microenvironment.md": "dccf633b3d3e8465a49200cf9394aad3d97f32e0a032450ed5a48127e1f64237",
+    "Skills/Lumina_Cysts_Channels_and_Tissue_Spaces_Analysis.md": "4ef31691fb24c505112893f6e4003efaf6ef19414cab82265d5fb9bb26f07769",
+    "Skills/Lymphoid_and_Hematopoietic_Architecture.md": "3e1315bd2fcade9a1f6b1a8618482e238caf1135320a6a6fc8286c7afa2ccbce",
+    "Skills/Morphological_Deviation_and_Disorganization_Assessment.md": "0b70b29473a10a534d052ed1da2d2d3f15e64df2fcc48f320309d47dd53ef2ba",
+    "Skills/Muscle_Tissue_Morphology.md": "ae42f5b02dc57978c874618657314fded2300d09dc2e233484867ce30b730f7c",
+    "Skills/Neural_and_Glial_Tissue_Morphology.md": "4478a29549646f454a5b57a71d69a791b29d90a489254cfdc6b0f33b6ced8656",
+    "Skills/Organ_Specific_Parenchymal_Morphology_Router.md": "ac1869a334a184f98022e3e40d39e134dfeb4fbede9c94315ee61cbaf3b065d7",
+    "Skills/Pathology_Image_Quality_and_Structured_Morphology_Reporting.md": "b77512515ddc5819325e8aac033ee70318c3d29327302034ec9d95332f69cfb5",
+    "Skills/Soft_Tissue_and_Mesenchymal_Patterns.md": "91b1038b9019bc2e3418907701ccab62d98f9ac01ef85e71c0ed7edc05bca7b2",
+    "Skills/Spatial_Heterogeneity_and_Multiregion_Analysis.md": "6480ee5b8821cb54c4e971f42e098f070b49b25cb11acfe01a932e684566f7de",
+    "Skills/Specimen_Image_and_Stain_Context.md": "836bed1170f8bce66f85a69ca0c0b89018598ba4b8788aa2d9e94ba187ed3e10",
+    "Skills/Tissue_Border_Interface_and_Growth_Pattern.md": "9ebbc8e9658d6946e30b54c785a2b77ddb71750f20770881a45ac33ab7833ee1",
+    "Skills/Tissue_Component_Recognition.md": "f1fa7a306051d8afd6fbe03d6259bb2de73b6ad6d1ae99f92e5bb6ce99e7eac7",
+    "Skills/Vascular_Hemorrhagic_and_Circulatory_Features.md": "37c4e5fc3ecdc541215023998b037af04288657d30494005964ed8f51f9d4f1b"
+  },
+  "branches": {
+    "teacher": {
+      "root": "teacher",
+      "model_role": "frozen_medgemma_1_5",
+      "frozen": true,
+      "mutable_files": []
+    },
+    "student": {
+      "root": "student",
+      "model_role": "gemma_4_31b_huggingface_target",
+      "model_id": "google/gemma-4-31B-it",
+      "model_weights_frozen": true,
+      "trainable_files": [
+        "Prompt/Prompt.md",
+        "Skills/*.md"
+      ],
+      "locked_files": [
+        "Prompt/Global_Rules.md",
+        "Prompt/Output_Field_Skill_Mapping.yaml",
+        "Prompt/Output_Schema.json",
+        "Prompt/Revision_Map.md",
+        "Prompt/SkillOpt_Config.yaml",
+        "Prompt/SkillOpt_Evaluation_Schema.json",
+        "Prompt/Skill_Registry.yaml",
+        "Prompt/Skills_Integrity.json"
+      ]
+    }
+  },
+  "output_contract": {
+    "relative_path": "Prompt/Output_Schema.json",
+    "sha256": "2f5cdea3ab8846bef8e17dc9cf1715511e330d4129feb4410d974fda1006134c",
+    "applies_to": [
+      "teacher",
+      "student"
+    ],
+    "mutable": false,
+    "validation": "both model outputs must validate against this exact schema"
+  },
+  "student_skill_contracts": {
+    "Bone_Cartilage_and_Osteoid_Morphology.md": {
+      "skill_name": "Bone_Cartilage_and_Osteoid_Morphology",
+      "outputs": [
+        "Bone_or_Cartilage_Component",
+        "Matrix_Type",
+        "Matrix_Amount_and_Distribution",
+        "Bone_or_Cartilage_Organization",
+        "Cell_Matrix_Relationship",
+        "Rimming_Lacunae_or_Giant_Cells",
+        "Maturation_or_Zonation",
+        "Mineralization",
+        "Interface",
+        "Assessability",
+        "Limitations"
+      ],
+      "missing_fields": []
+    },
+    "Cell_Death_Mitotic_Activity_and_Deposition_Analysis.md": {
+      "skill_name": "Cell_Death_Mitotic_Activity_and_Deposition_Analysis",
+      "outputs": [
+        "Mitotic_Figures",
+        "Approximate_Mitotic_Frequency",
+        "Mitotic_Count_Area_and_Unit",
+        "Hotspot_Status",
+        "Possible_Atypical_Mitoses",
+        "Necrosis_or_Cell_Death",
+        "Necrosis_Extent",
+        "Necrosis_Distribution",
+        "Apoptotic_or_Karyorrhectic_Debris",
+        "Cellular_Debris",
+        "Calcification_or_Mineralization",
+        "Calcification_Morphology",
+        "Deposited_or_Pigmented_Material",
+        "Foreign_Material",
+        "Distribution",
+        "Assessability",
+        "Limitations"
+      ],
+      "missing_fields": []
+    },
+    "Cellular_Cytoplasmic_and_Nuclear_Morphology.md": {
+      "skill_name": "Cellular_Cytoplasmic_and_Nuclear_Morphology",
+      "outputs": [
+        "Cell_Size",
+        "Predominant_Cell_Shape",
+        "Secondary_Cell_Shapes",
+        "Cytoplasmic_Amount",
+        "Cytoplasmic_Quality",
+        "Cell_Borders",
+        "Cytoplasmic_Vacuoles_or_Inclusions",
+        "Nuclear_Size",
+        "Nuclear_Shape",
+        "Nuclear_Position",
+        "Nuclear_Size_and_Shape_Variation",
+        "Nuclear_Contour_and_Membrane",
+        "Nuclear_Grooves_Molding_or_Inclusions",
+        "Chromatin",
+        "Nuclear_Hyperchromasia",
+        "Prominent_Nucleoli",
+        "Nuclear_to_Cytoplasmic_Ratio",
+        "Multinucleation",
+        "Cellular_Cohesion",
+        "Population_Uniformity_and_Heterogeneity",
+        "Apoptotic_Bodies",
+        "Assessability",
+        "Limitations"
+      ],
+      "missing_fields": []
+    },
+    "Epithelial_and_Glandular_Architecture.md": {
+      "skill_name": "Epithelial_and_Glandular_Architecture",
+      "outputs": [
+        "Epithelial_Component",
+        "Dominant_Epithelial_Pattern",
+        "Secondary_Epithelial_Patterns",
+        "Epithelial_Layering",
+        "Polarity_and_Orientation",
+        "Bridging_Tufting_or_Budding",
+        "Glandular_or_Ductal_Organization",
+        "Luminal_Organization",
+        "Structural_Fusion_or_Complexity",
+        "Basement_Membrane_Assessability",
+        "Assessability",
+        "Limitations"
+      ],
+      "missing_fields": []
+    },
+    "Extracellular_Matrix_and_Stromal_Morphology.md": {
+      "skill_name": "Extracellular_Matrix_and_Stromal_Morphology",
+      "outputs": [
+        "Matrix_or_Stromal_Amount",
+        "Matrix_or_Stromal_Type",
+        "Matrix_Density",
+        "Matrix_Organization",
+        "Collagen_Morphology",
+        "Fibrosis",
+        "Sclerosis",
+        "Edema",
+        "Myxoid_Change",
+        "Stromal_Cellularity",
+        "Stromal_Cell_Morphology",
+        "Regional_Heterogeneity",
+        "Assessability",
+        "Limitations"
+      ],
+      "missing_fields": []
+    },
+    "General_Tissue_Architecture_Analysis.md": {
+      "skill_name": "General_Tissue_Architecture_Analysis",
+      "outputs": [
+        "Dominant_Architectural_Pattern",
+        "Secondary_Architectural_Patterns",
+        "Pattern_Proportions",
+        "Pattern_Distribution",
+        "Cellular_Arrangement",
+        "Cellularity_Distribution",
+        "Structural_Fusion",
+        "Structural_Complexity",
+        "Architectural_Organization",
+        "Preserved_or_Disrupted_Native_Architecture",
+        "Assessability",
+        "Limitations"
+      ],
+      "missing_fields": []
+    },
+    "Inflammation_and_Immune_Microenvironment.md": {
+      "skill_name": "Inflammation_and_Immune_Microenvironment",
+      "outputs": [
+        "Inflammation_Level",
+        "Inflammatory_Pattern",
+        "Predominant_Inflammatory_Cells",
+        "Additional_Inflammatory_Cells",
+        "Lymphoid_Aggregates_or_Follicles",
+        "Granulomatous_Appearing_Aggregates",
+        "Giant_Cells",
+        "Microabscess_Like_Aggregates",
+        "Inflammation_Distribution",
+        "Assessability",
+        "Limitations"
+      ],
+      "missing_fields": []
+    },
+    "Lumina_Cysts_Channels_and_Tissue_Spaces_Analysis.md": {
+      "skill_name": "Lumina_Cysts_Channels_and_Tissue_Spaces_Analysis",
+      "outputs": [
+        "Space_Presence",
+        "Space_Type",
+        "Lining_Morphology",
+        "Number",
+        "Size",
+        "Shape",
+        "Distribution",
+        "Distortion_or_Dilation",
+        "Content",
+        "Possible_Artifact",
+        "Assessability",
+        "Limitations"
+      ],
+      "missing_fields": []
+    },
+    "Lymphoid_and_Hematopoietic_Architecture.md": {
+      "skill_name": "Lymphoid_and_Hematopoietic_Architecture",
+      "outputs": [
+        "Lymphoid_or_Hematopoietic_Tissue",
+        "Architectural_Pattern",
+        "Follicle_or_Zone_Morphology",
+        "Predominant_Cell_Population_Morphology",
+        "Population_Uniformity_and_Heterogeneity",
+        "Sinus_Cord_or_Marrow_Space_Organization",
+        "Background_and_Debris",
+        "Assessability",
+        "Limitations"
+      ],
+      "missing_fields": []
+    },
+    "Morphological_Deviation_and_Disorganization_Assessment.md": {
+      "skill_name": "Morphological_Deviation_and_Disorganization_Assessment",
+      "outputs": [
+        "Reference_Context",
+        "Reference_Adequacy",
+        "Cellular_Morphological_Deviation",
+        "Architectural_Morphological_Deviation",
+        "Cellular_Crowding",
+        "Nuclear_Variation",
+        "Orientation_or_Polarity",
+        "Architectural_Disorganization",
+        "Supporting_Visible_Features",
+        "Assessability",
+        "Limitations"
+      ],
+      "missing_fields": []
+    },
+    "Muscle_Tissue_Morphology.md": {
+      "skill_name": "Muscle_Tissue_Morphology",
+      "outputs": [
+        "Muscle_Component",
+        "Muscle_Like_Type",
+        "Bundle_or_Fiber_Organization",
+        "Cellular_and_Nuclear_Morphology",
+        "Striations",
+        "Fiber_Size_Variation",
+        "Degenerative_or_Necrotic_Change",
+        "Fibrosis_or_Fatty_Replacement",
+        "Inflammation_Distribution",
+        "Assessability",
+        "Limitations"
+      ],
+      "missing_fields": []
+    },
+    "Neural_and_Glial_Tissue_Morphology.md": {
+      "skill_name": "Neural_and_Glial_Tissue_Morphology",
+      "outputs": [
+        "Neural_or_Glial_Component",
+        "Background_or_Matrix",
+        "Cellular_Morphology",
+        "Architectural_Pattern",
+        "Nerve_Fascicle_or_Fiber_Organization",
+        "Rosette_Palisading_or_Perivascular_Arrangement",
+        "Microcystic_or_Vascular_Features",
+        "Assessability",
+        "Limitations"
+      ],
+      "missing_fields": []
+    },
+    "Organ_Specific_Parenchymal_Morphology_Router.md": {
+      "skill_name": "Organ_Specific_Parenchymal_Morphology_Router",
+      "outputs": [
+        "Supplied_Organ_or_Site",
+        "Organ_Context_Status",
+        "Relevant_Parenchyma_Present",
+        "Selected_Organ_Module",
+        "Organ_Module_Version",
+        "Organ_Module_Loading_Status",
+        "Missing_Requirements",
+        "Effect_on_Analysis",
+        "Limitations"
+      ],
+      "missing_fields": []
+    },
+    "Pathology_Image_Quality_and_Structured_Morphology_Reporting.md": {
+      "skill_name": "Pathology_Image_Quality_and_Structured_Morphology_Reporting",
+      "outputs": [
+        "Image_Quality",
+        "Overall_Assessability",
+        "Module_Applicability_and_Loading_Status",
+        "Structured_Morphological_Findings",
+        "Morphological_Summary",
+        "Uncertain_Findings",
+        "Conflicting_Findings",
+        "Unavailable_Findings",
+        "Not_Evaluable_Findings",
+        "Image_Limitations",
+        "ROI_and_Sampling_Limitations",
+        "Integrated_Report_Status",
+        "Expert_Review_Required",
+        "Expert_Review_Reason"
+      ],
+      "missing_fields": []
+    },
+    "Soft_Tissue_and_Mesenchymal_Patterns.md": {
+      "skill_name": "Soft_Tissue_and_Mesenchymal_Patterns",
+      "outputs": [
+        "Mesenchymal_Component",
+        "Predominant_Cell_Morphology",
+        "Dominant_Mesenchymal_Pattern",
+        "Secondary_Patterns",
+        "Matrix_Relationship",
+        "Cellularity_and_Heterogeneity",
+        "Adipose_or_Vacuolated_Component",
+        "Vascular_Context",
+        "Entrapped_Native_Structures",
+        "Assessability",
+        "Limitations"
+      ],
+      "missing_fields": []
+    },
+    "Spatial_Heterogeneity_and_Multiregion_Analysis.md": {
+      "skill_name": "Spatial_Heterogeneity_and_Multiregion_Analysis",
+      "outputs": [
+        "Region_List",
+        "Region_Level_Findings",
+        "Dominant_and_Minor_Patterns",
+        "Pattern_Transitions",
+        "Feature_Hotspots",
+        "Interregion_Heterogeneity",
+        "Spatial_Relationships",
+        "Coverage_and_Sampling_Adequacy",
+        "Assessability",
+        "Limitations"
+      ],
+      "missing_fields": []
+    },
+    "Specimen_Image_and_Stain_Context.md": {
+      "skill_name": "Specimen_Image_and_Stain_Context",
+      "outputs": [
+        "Image_Level",
+        "Stain_or_Modality",
+        "Specimen_Type",
+        "Tissue_Processing",
+        "Organ_or_Anatomical_Site",
+        "Scanner_and_Scale",
+        "Image_Dimensions",
+        "ROI_Metadata",
+        "Specimen_Hierarchy",
+        "Region_Count",
+        "Missing_Context",
+        "Limitations"
+      ],
+      "missing_fields": []
+    },
+    "Tissue_Border_Interface_and_Growth_Pattern.md": {
+      "skill_name": "Tissue_Border_Interface_and_Growth_Pattern",
+      "outputs": [
+        "Border_Presence",
+        "Border_Completeness",
+        "Border_Morphology",
+        "Capsule_Like_Tissue",
+        "Interface_with_Adjacent_Tissue",
+        "Entrapment_or_Interdigitation",
+        "Visible_Structural_Relationships",
+        "ROI_Edge_Limitation",
+        "Assessability",
+        "Limitations"
+      ],
+      "missing_fields": []
+    },
+    "Tissue_Component_Recognition.md": {
+      "skill_name": "Tissue_Component_Recognition",
+      "outputs": [
+        "Predominant_Tissue_Component",
+        "Additional_Tissue_Components",
+        "Component_Proportions",
+        "Component_Distribution",
+        "Component_Adjacency",
+        "Spatial_Organization",
+        "Unclassified_Tissue_Component",
+        "Tissue_Coverage",
+        "Assessability",
+        "Limitations"
+      ],
+      "missing_fields": []
+    },
+    "Vascular_Hemorrhagic_and_Circulatory_Features.md": {
+      "skill_name": "Vascular_Hemorrhagic_and_Circulatory_Features",
+      "outputs": [
+        "Vessels_or_Vascular_Like_Channels",
+        "Vessel_Density",
+        "Vessel_Caliber",
+        "Vessel_Wall_Morphology",
+        "Branching_or_Channel_Pattern",
+        "Perivascular_Arrangement",
+        "Congestion",
+        "Hemorrhage",
+        "Extravasated_Erythrocytes",
+        "Thrombus_Like_Material",
+        "Fibrin_Like_Material",
+        "Assessability",
+        "Limitations"
+      ],
+      "missing_fields": []
+    }
+  },
+  "student_prompt_required_contracts": [
+    "prohibited_outputs",
+    "schema_path",
+    "single_json_object"
+  ]
+}

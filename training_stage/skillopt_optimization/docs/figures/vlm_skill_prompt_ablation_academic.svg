@@ -1,0 +1,244 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1040" viewBox="0 0 1800 1040" role="img" aria-labelledby="title description">
+  <title id="title">Frozen-Weight Textual Optimization for Pathology Vision-Language Models</title>
+  <desc id="description">Academic method diagram showing the dataset and frozen teacher references, six student model ablation cells, the 52-step SkillOpt textual optimization loop, and evaluation on the held-out valid-unseen test set.</desc>
+
+  <defs>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto">
+      <path d="M0,0 L10,5 L0,10 Z" fill="#334155"/>
+    </marker>
+    <marker id="arrowBlue" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto">
+      <path d="M0,0 L10,5 L0,10 Z" fill="#2563eb"/>
+    </marker>
+    <marker id="arrowGreen" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto">
+      <path d="M0,0 L10,5 L0,10 Z" fill="#047857"/>
+    </marker>
+    <marker id="arrowRose" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto">
+      <path d="M0,0 L10,5 L0,10 Z" fill="#be123c"/>
+    </marker>
+    <style>
+      text { font-family: Inter, Arial, Helvetica, sans-serif; fill: #111827; }
+      .title { font-size: 32px; font-weight: 700; letter-spacing: .2px; }
+      .subtitle { font-size: 15px; font-weight: 400; fill: #475569; }
+      .panelTitle { font-size: 19px; font-weight: 700; }
+      .heading { font-size: 16px; font-weight: 700; }
+      .body { font-size: 14px; font-weight: 500; }
+      .small { font-size: 12.5px; font-weight: 500; }
+      .tiny { font-size: 11.5px; font-weight: 500; }
+      .muted { fill: #475569; }
+      .white { fill: #ffffff; }
+      .panel { fill: #ffffff; stroke: #cbd5e1; stroke-width: 1.6; }
+      .edge { fill: none; stroke: #334155; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; marker-end: url(#arrow); }
+      .edgeBlue { fill: none; stroke: #2563eb; stroke-width: 2.3; stroke-linecap: round; stroke-linejoin: round; marker-end: url(#arrowBlue); }
+      .edgeGreen { fill: none; stroke: #047857; stroke-width: 2.3; stroke-linecap: round; stroke-linejoin: round; marker-end: url(#arrowGreen); }
+      .edgeRose { fill: none; stroke: #be123c; stroke-width: 2.3; stroke-linecap: round; stroke-linejoin: round; marker-end: url(#arrowRose); }
+      .fixedEdge { fill: none; stroke: #b45309; stroke-width: 2.2; stroke-dasharray: 7 6; stroke-linecap: round; stroke-linejoin: round; marker-end: url(#arrow); }
+    </style>
+  </defs>
+
+  <rect width="1800" height="1040" fill="#ffffff"/>
+
+  <!-- Figure heading -->
+  <text x="50" y="48" class="title">Frozen-Weight Textual Optimization for Pathology Vision–Language Models</text>
+  <text x="50" y="76" class="subtitle">Only the natural-language controller θ is optimized; Teacher and Student model weights remain frozen throughout the study.</text>
+  <line x1="50" y1="96" x2="1750" y2="96" stroke="#0f172a" stroke-width="1.5"/>
+
+  <!-- Panel A -->
+  <g id="panel-a">
+    <rect x="50" y="125" width="360" height="585" rx="10" class="panel"/>
+    <circle cx="79" cy="155" r="16" fill="#1d4ed8"/>
+    <text x="79" y="161" text-anchor="middle" class="heading white">A</text>
+    <text x="108" y="162" class="panelTitle">Data &amp; fixed references</text>
+
+    <rect x="75" y="190" width="310" height="74" rx="7" fill="#eff6ff" stroke="#93c5fd" stroke-width="1.5"/>
+    <text x="95" y="217" class="heading" fill="#1d4ed8">Pathology image–text corpus</text>
+    <text x="95" y="241" class="small muted">Structured morphology report target</text>
+
+    <path d="M230,264 V292" class="edgeBlue"/>
+
+    <rect x="75" y="300" width="310" height="138" rx="7" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
+    <text x="96" y="328" class="heading">Predefined data split</text>
+    <line x1="95" y1="342" x2="365" y2="342" stroke="#e2e8f0" stroke-width="1.5"/>
+    <text x="96" y="368" class="body">Train</text>
+    <text x="364" y="368" text-anchor="end" class="body">106,076</text>
+    <text x="96" y="397" class="body">Valid seen</text>
+    <text x="364" y="397" text-anchor="end" class="body">13,556</text>
+    <text x="96" y="426" class="body">Valid unseen (held out)</text>
+    <text x="364" y="426" text-anchor="end" class="body">13,464</text>
+
+    <path d="M230,438 V466" class="edge"/>
+
+    <rect x="75" y="474" width="310" height="95" rx="7" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.5"/>
+    <text x="95" y="502" class="heading" fill="#92400e">MedGemma 1.5 4B Teacher</text>
+    <text x="364" y="502" text-anchor="end" class="tiny" fill="#92400e">FROZEN</text>
+    <text x="95" y="528" class="small muted">Fixed Prompt, Skills, and report schema</text>
+    <text x="95" y="551" class="small muted">Offline deterministic reference generation</text>
+
+    <path d="M230,569 V597" class="fixedEdge"/>
+
+    <rect x="75" y="605" width="310" height="74" rx="7" fill="#fff7ed" stroke="#fdba74" stroke-width="1.5"/>
+    <text x="95" y="633" class="heading" fill="#9a3412">Frozen reference bank y<tspan baseline-shift="super" font-size="10">T</tspan></text>
+    <text x="95" y="658" class="small muted">133,096 sample-level JSON references</text>
+  </g>
+
+  <!-- Panel B -->
+  <g id="panel-b">
+    <rect x="440" y="125" width="500" height="585" rx="10" class="panel"/>
+    <circle cx="469" cy="155" r="16" fill="#6d28d9"/>
+    <text x="469" y="161" text-anchor="middle" class="heading white">B</text>
+    <text x="498" y="162" class="panelTitle">Frozen Students &amp; ablation design</text>
+
+    <rect x="465" y="190" width="450" height="70" rx="7" fill="#f5f3ff" stroke="#a78bfa" stroke-width="1.5"/>
+    <text x="485" y="216" class="heading" fill="#5b21b6">Three Student VLM variants</text>
+    <text x="485" y="240" class="small muted">Gemma 4 31B · Qwen3-VL 32B · Mistral Small 3.1 24B</text>
+
+    <text x="465" y="294" class="heading">Independent textual intervention arms</text>
+
+    <rect x="465" y="313" width="214" height="155" rx="8" fill="#fff1f2" stroke="#fb7185" stroke-width="1.6"/>
+    <rect x="465" y="313" width="214" height="36" rx="8" fill="#ffe4e6"/>
+    <rect x="465" y="341" width="214" height="8" fill="#ffe4e6"/>
+    <text x="572" y="338" text-anchor="middle" class="heading" fill="#9f1239">Skill arm</text>
+    <text x="485" y="378" class="small muted">Fixed:</text>
+    <text x="535" y="378" class="small">original Prompt</text>
+    <text x="485" y="406" class="small" fill="#be123c">Optimized:</text>
+    <text x="552" y="406" class="small" fill="#be123c">target Skill θ<tspan baseline-shift="sub" font-size="9">S</tspan></text>
+    <text x="485" y="435" class="tiny muted">Cellular Cytoplasmic and</text>
+    <text x="485" y="453" class="tiny muted">Nuclear Morphology</text>
+
+    <rect x="701" y="313" width="214" height="155" rx="8" fill="#fff1f2" stroke="#fb7185" stroke-width="1.6"/>
+    <rect x="701" y="313" width="214" height="36" rx="8" fill="#ffe4e6"/>
+    <rect x="701" y="341" width="214" height="8" fill="#ffe4e6"/>
+    <text x="808" y="338" text-anchor="middle" class="heading" fill="#9f1239">Prompt arm</text>
+    <text x="721" y="378" class="small muted">Fixed:</text>
+    <text x="771" y="378" class="small">original Skills</text>
+    <text x="721" y="406" class="small" fill="#be123c">Optimized:</text>
+    <text x="788" y="406" class="small" fill="#be123c">full Prompt θ<tspan baseline-shift="sub" font-size="9">P</tspan></text>
+    <text x="721" y="435" class="tiny muted">Same input, schema, evaluator,</text>
+    <text x="721" y="453" class="tiny muted">and computational protocol</text>
+
+    <path d="M572,468 V493 H648" class="edgeRose"/>
+    <path d="M808,468 V493 H732" class="edgeRose"/>
+
+    <rect x="535" y="501" width="310" height="93" rx="9" fill="#ede9fe" stroke="#8b5cf6" stroke-width="1.7"/>
+    <text x="690" y="531" text-anchor="middle" class="heading" fill="#5b21b6">Student inference f<tspan baseline-shift="sub" font-size="10">W</tspan>(x; θ)</text>
+    <text x="690" y="555" text-anchor="middle" class="small muted">Image x + textual controller θ → JSON ŷ</text>
+    <text x="690" y="578" text-anchor="middle" class="tiny" fill="#5b21b6">W frozen; no gradient or parameter update</text>
+
+    <path d="M690,594 V620" class="edge"/>
+    <rect x="555" y="628" width="270" height="49" rx="24" fill="#6d28d9"/>
+    <text x="690" y="658" text-anchor="middle" class="body white">3 models × 2 arms = 6 cells</text>
+  </g>
+
+  <!-- Panel C -->
+  <g id="panel-c">
+    <rect x="970" y="125" width="780" height="585" rx="10" class="panel"/>
+    <circle cx="999" cy="155" r="16" fill="#047857"/>
+    <text x="999" y="161" text-anchor="middle" class="heading white">C</text>
+    <text x="1028" y="162" class="panelTitle">SkillOpt textual optimization</text>
+    <text x="1724" y="160" text-anchor="end" class="small" fill="#047857">1 epoch · 52 steps</text>
+
+    <!-- loop nodes -->
+    <rect x="1010" y="205" width="190" height="82" rx="8" fill="#eff6ff" stroke="#60a5fa" stroke-width="1.5"/>
+    <text x="1030" y="232" class="heading" fill="#1d4ed8">1. Rollout</text>
+    <text x="1030" y="257" class="small muted">B<tspan baseline-shift="sub" font-size="9">t</tspan> = 2,048 train items</text>
+    <text x="1030" y="277" class="tiny muted">Generate student trajectories</text>
+
+    <rect x="1270" y="205" width="190" height="82" rx="8" fill="#ecfdf5" stroke="#34d399" stroke-width="1.5"/>
+    <text x="1290" y="232" class="heading" fill="#047857">2. Evaluate</text>
+    <text x="1290" y="257" class="small muted">E(ŷ, y<tspan baseline-shift="super" font-size="9">T</tspan>) → soft / hard</text>
+    <text x="1290" y="277" class="tiny muted">Record success and failure traces</text>
+
+    <rect x="1530" y="205" width="180" height="82" rx="8" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.5"/>
+    <text x="1550" y="232" class="heading" fill="#92400e">3. Reflect</text>
+    <text x="1550" y="257" class="small muted">Frozen MedGemma</text>
+    <text x="1550" y="277" class="tiny muted">Failure-pattern analysis</text>
+
+    <rect x="1515" y="367" width="195" height="82" rx="8" fill="#fff7ed" stroke="#fb923c" stroke-width="1.5"/>
+    <text x="1535" y="394" class="heading" fill="#9a3412">4. Aggregate</text>
+    <text x="1535" y="419" class="small muted">Merge and rank patches</text>
+    <text x="1535" y="439" class="tiny muted">Select one textual edit</text>
+
+    <rect x="1262" y="367" width="195" height="82" rx="8" fill="#fff1f2" stroke="#fb7185" stroke-width="1.5"/>
+    <text x="1282" y="394" class="heading" fill="#9f1239">5. Update θ</text>
+    <text x="1282" y="419" class="small muted">θ<tspan baseline-shift="sub" font-size="9">t</tspan> → candidate θ′</text>
+    <text x="1282" y="439" class="tiny muted">Natural-language patch only</text>
+
+    <rect x="1010" y="367" width="190" height="82" rx="8" fill="#f5f3ff" stroke="#a78bfa" stroke-width="1.5"/>
+    <text x="1030" y="394" class="heading" fill="#5b21b6">6. Selection gate</text>
+    <text x="1030" y="419" class="small muted">64 valid-seen items</text>
+    <text x="1030" y="439" class="tiny muted">Accept iff J(θ′) &gt; J(θ<tspan baseline-shift="sub" font-size="8">t</tspan>)</text>
+
+    <!-- cycle arrows -->
+    <path d="M1200,246 H1251" class="edgeGreen"/>
+    <path d="M1460,246 H1511" class="edgeGreen"/>
+    <path d="M1620,287 V348" class="edgeGreen"/>
+    <path d="M1515,408 H1476" class="edgeGreen"/>
+    <path d="M1262,408 H1219" class="edgeGreen"/>
+    <path d="M1105,367 V324 Q1105,310 1119,310 H1150 Q1165,310 1165,296" class="edgeGreen"/>
+
+    <rect x="1010" y="496" width="700" height="168" rx="8" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.4"/>
+    <text x="1032" y="526" class="heading">Selection objective</text>
+    <text x="1032" y="558" class="body">θ* = arg max  J<tspan baseline-shift="sub" font-size="10">valid</tspan>(θ),   θ ∈ {target Skill, full Prompt}</text>
+    <text x="1032" y="590" class="small muted">J<tspan baseline-shift="sub" font-size="9">soft</tspan> = .10 Schema + .40 Field similarity + .20 Status + .15 Visible evidence</text>
+    <text x="1110" y="614" class="small muted">+ .10 Summary + .05 Prohibited-output avoidance</text>
+    <line x1="1032" y1="631" x2="1686" y2="631" stroke="#e2e8f0" stroke-width="1.2"/>
+    <text x="1032" y="651" class="tiny" fill="#b91c1c">Hard pass = 1 only when no blocker is present and J<tspan baseline-shift="sub" font-size="8">soft</tspan> ≥ 0.85.</text>
+  </g>
+
+  <!-- Inter-panel arrows -->
+  <path d="M410,347 H426" class="edgeBlue"/>
+  <path d="M940,545 H953" class="edge"/>
+  <text x="947" y="530" text-anchor="middle" class="tiny muted">ŷ</text>
+  <path d="M385,642 C610,748 1020,744 1340,296" class="fixedEdge"/>
+  <rect x="700" y="701" width="204" height="25" rx="12" fill="#ffffff" stroke="#f59e0b" stroke-width="1"/>
+  <text x="802" y="718" text-anchor="middle" class="tiny" fill="#92400e">fixed y<tspan baseline-shift="super" font-size="8">T</tspan> references</text>
+
+  <!-- Panel D / final evaluation -->
+  <g id="panel-d">
+    <rect x="50" y="755" width="1700" height="220" rx="10" class="panel"/>
+    <circle cx="79" cy="785" r="16" fill="#0f766e"/>
+    <text x="79" y="791" text-anchor="middle" class="heading white">D</text>
+    <text x="108" y="792" class="panelTitle">Held-out evaluation and paired comparison</text>
+
+    <rect x="90" y="824" width="290" height="112" rx="8" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.5"/>
+    <text x="110" y="852" class="heading">Baseline controller θ<tspan baseline-shift="sub" font-size="10">0</tspan></text>
+    <text x="110" y="878" class="small muted">Original Prompt + original Skills</text>
+    <text x="110" y="904" class="small muted">Full valid-unseen evaluation</text>
+    <text x="110" y="925" class="tiny muted">One baseline per model × arm cell</text>
+
+    <path d="M380,880 H428" class="edgeGreen"/>
+
+    <rect x="445" y="824" width="310" height="112" rx="8" fill="#fff1f2" stroke="#fb7185" stroke-width="1.5"/>
+    <text x="465" y="852" class="heading" fill="#9f1239">Selected controller θ*</text>
+    <text x="465" y="878" class="small muted">Best Skill or Prompt from valid seen</text>
+    <text x="465" y="904" class="small muted">No joint Prompt + Skill optimization</text>
+    <text x="465" y="925" class="tiny muted">Model weights remain identical to baseline</text>
+
+    <path d="M755,880 H803" class="edgeGreen"/>
+
+    <rect x="820" y="824" width="315" height="112" rx="8" fill="#ecfdf5" stroke="#34d399" stroke-width="1.5"/>
+    <text x="840" y="852" class="heading" fill="#047857">Valid unseen test</text>
+    <text x="1112" y="852" text-anchor="end" class="heading">n = 13,464</text>
+    <text x="840" y="878" class="small muted">Internal best/final evaluation</text>
+    <text x="840" y="904" class="small muted">Independent external final_test</text>
+    <text x="840" y="925" class="tiny muted">Never used for edit acceptance</text>
+
+    <path d="M1135,880 H1183" class="edgeGreen"/>
+
+    <rect x="1200" y="824" width="510" height="112" rx="8" fill="#eef2ff" stroke="#818cf8" stroke-width="1.5"/>
+    <text x="1220" y="852" class="heading" fill="#3730a3">3 × 2 result matrix</text>
+    <text x="1685" y="852" text-anchor="end" class="small" fill="#3730a3">Gemma · Qwen · Mistral × Skill · Prompt</text>
+    <text x="1220" y="882" class="small muted">Primary: soft consistency score and Δsoft vs. θ<tspan baseline-shift="sub" font-size="9">0</tspan></text>
+    <text x="1220" y="907" class="small muted">Secondary: hard-pass rate, component scores, failure taxonomy</text>
+    <text x="1220" y="930" class="tiny" fill="#3730a3">Interpretation: consistency with frozen Teacher references—not clinical accuracy.</text>
+  </g>
+
+  <!-- Footer legend -->
+  <line x1="50" y1="1000" x2="1750" y2="1000" stroke="#e2e8f0" stroke-width="1.2"/>
+  <rect x="55" y="1013" width="16" height="16" rx="3" fill="#e2e8f0" stroke="#64748b"/>
+  <text x="80" y="1026" class="tiny muted">fixed / frozen</text>
+  <rect x="190" y="1013" width="16" height="16" rx="3" fill="#ffe4e6" stroke="#be123c"/>
+  <text x="215" y="1026" class="tiny muted">optimized text</text>
+  <path d="M350,1021 H390" stroke="#b45309" stroke-width="2" stroke-dasharray="6 5" marker-end="url(#arrow)"/>
+  <text x="402" y="1026" class="tiny muted">fixed Teacher reference</text>
+  <text x="1745" y="1026" text-anchor="end" class="tiny muted">one_week profile · seed 2026</text>
+</svg>

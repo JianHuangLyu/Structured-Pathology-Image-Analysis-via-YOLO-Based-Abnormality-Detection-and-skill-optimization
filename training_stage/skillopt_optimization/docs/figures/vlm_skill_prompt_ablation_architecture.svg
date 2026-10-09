@@ -1,0 +1,276 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1160" viewBox="0 0 1800 1160" role="img" aria-labelledby="title desc">
+  <title id="title">病理 VLM Skill / Prompt 最佳化實驗架構</title>
+  <desc id="desc">顯示資料切分、凍結的 MedGemma Teacher 與文字最佳化器、三個凍結 Student VLM、Skill 與 Prompt 兩條消融實驗、52 步最佳化迴圈，以及完整 unseen test。</desc>
+
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#f8fafc"/>
+      <stop offset="1" stop-color="#eef2ff"/>
+    </linearGradient>
+    <linearGradient id="header" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#172554"/>
+      <stop offset="1" stop-color="#312e81"/>
+    </linearGradient>
+    <filter id="shadow" x="-15%" y="-15%" width="130%" height="140%">
+      <feDropShadow dx="0" dy="5" stdDeviation="7" flood-color="#0f172a" flood-opacity="0.13"/>
+    </filter>
+    <marker id="arrow-blue" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto">
+      <path d="M0,0 L12,6 L0,12 Z" fill="#2563eb"/>
+    </marker>
+    <marker id="arrow-purple" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto">
+      <path d="M0,0 L12,6 L0,12 Z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arrow-green" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto">
+      <path d="M0,0 L12,6 L0,12 Z" fill="#059669"/>
+    </marker>
+    <marker id="arrow-slate" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto">
+      <path d="M0,0 L12,6 L0,12 Z" fill="#64748b"/>
+    </marker>
+    <style>
+      text { font-family: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", Arial, sans-serif; fill: #0f172a; }
+      .title { font-size: 42px; font-weight: 800; fill: #ffffff; letter-spacing: 1px; }
+      .subtitle { font-size: 19px; font-weight: 500; fill: #c7d2fe; }
+      .section { font-size: 23px; font-weight: 800; }
+      .label { font-size: 18px; font-weight: 700; }
+      .body { font-size: 16px; font-weight: 500; }
+      .small { font-size: 14px; font-weight: 500; }
+      .tiny { font-size: 12.5px; font-weight: 500; }
+      .white { fill: #ffffff; }
+      .muted { fill: #475569; }
+      .frozen { fill: #475569; font-size: 13px; font-weight: 800; letter-spacing: .7px; }
+      .editable { fill: #be123c; font-size: 13px; font-weight: 800; letter-spacing: .7px; }
+      .card { fill: #ffffff; stroke-width: 2; filter: url(#shadow); }
+      .connector { fill: none; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+    </style>
+  </defs>
+
+  <rect width="1800" height="1160" rx="28" fill="url(#bg)"/>
+  <rect x="0" y="0" width="1800" height="108" rx="28" fill="url(#header)"/>
+  <rect x="0" y="80" width="1800" height="28" fill="url(#header)"/>
+  <text x="70" y="53" class="title">病理 VLM Skill / Prompt 最佳化實驗架構</text>
+  <text x="72" y="83" class="subtitle">Frozen-weight VLM ablation · one_week profile · seed 2026</text>
+
+  <!-- Legend -->
+  <g transform="translate(1230,27)">
+    <rect x="0" y="0" width="500" height="55" rx="14" fill="#ffffff" opacity="0.10"/>
+    <rect x="20" y="15" width="24" height="24" rx="6" fill="#e2e8f0" stroke="#64748b" stroke-width="2"/>
+    <text x="54" y="33" class="small white">權重／參考固定</text>
+    <rect x="198" y="15" width="24" height="24" rx="6" fill="#ffe4e6" stroke="#e11d48" stroke-width="2"/>
+    <text x="232" y="33" class="small white">文字元件可更新</text>
+    <path d="M397,27 H436" stroke="#34d399" stroke-width="4" marker-end="url(#arrow-green)"/>
+    <text x="447" y="33" class="small white">流程</text>
+  </g>
+
+  <!-- Data card -->
+  <g>
+    <rect x="65" y="140" width="380" height="275" rx="22" class="card" stroke="#3b82f6"/>
+    <rect x="65" y="140" width="380" height="58" rx="22" fill="#dbeafe"/>
+    <rect x="65" y="176" width="380" height="22" fill="#dbeafe"/>
+    <circle cx="102" cy="169" r="17" fill="#2563eb"/>
+    <path d="M94,169 h16 M102,161 v16" stroke="#fff" stroke-width="3" stroke-linecap="round"/>
+    <text x="130" y="177" class="section" fill="#1e40af">病理影像資料</text>
+
+    <rect x="91" y="218" width="328" height="50" rx="12" fill="#eff6ff" stroke="#bfdbfe"/>
+    <text x="108" y="240" class="label" fill="#1d4ed8">Train</text>
+    <text x="400" y="240" text-anchor="end" class="label">106,076</text>
+    <text x="108" y="259" class="small muted">52 個大批次 × 2,048（1 epoch）</text>
+
+    <rect x="91" y="281" width="328" height="50" rx="12" fill="#f5f3ff" stroke="#ddd6fe"/>
+    <text x="108" y="303" class="label" fill="#6d28d9">Valid seen</text>
+    <text x="400" y="303" text-anchor="end" class="label">13,556</text>
+    <text x="108" y="322" class="small muted">每個候選固定抽 64 筆做 selection gate</text>
+
+    <rect x="91" y="344" width="328" height="50" rx="12" fill="#ecfdf5" stroke="#a7f3d0"/>
+    <text x="108" y="366" class="label" fill="#047857">Valid unseen</text>
+    <text x="400" y="366" text-anchor="end" class="label">13,464</text>
+    <text x="108" y="385" class="small muted">完整最終測試；訓練與選擇均未使用</text>
+  </g>
+
+  <!-- MedGemma roles card -->
+  <g>
+    <rect x="65" y="445" width="380" height="235" rx="22" class="card" stroke="#d97706"/>
+    <rect x="65" y="445" width="380" height="58" rx="22" fill="#fef3c7"/>
+    <rect x="65" y="481" width="380" height="22" fill="#fef3c7"/>
+    <circle cx="102" cy="474" r="17" fill="#d97706"/>
+    <path d="M94,469 h16 v12 h-16 z M98,465 h8" fill="none" stroke="#fff" stroke-width="2.5" stroke-linejoin="round"/>
+    <text x="130" y="482" class="section" fill="#92400e">MedGemma 1.5 4B</text>
+    <text x="410" y="481" text-anchor="end" class="frozen">FROZEN</text>
+
+    <rect x="91" y="523" width="328" height="60" rx="12" fill="#fffbeb" stroke="#fde68a"/>
+    <text x="108" y="546" class="label" fill="#92400e">角色 A · Teacher</text>
+    <text x="108" y="568" class="small muted">固定 Prompt／Skills／Schema → 133,096 筆參考</text>
+
+    <rect x="91" y="595" width="328" height="60" rx="12" fill="#fff7ed" stroke="#fed7aa"/>
+    <text x="108" y="618" class="label" fill="#9a3412">角色 B · Text Optimizer</text>
+    <text x="108" y="640" class="small muted">反思失敗、合併建議、提出文字 patch</text>
+  </g>
+
+  <!-- Student and ablation card -->
+  <g>
+    <rect x="500" y="140" width="470" height="540" rx="22" class="card" stroke="#7c3aed"/>
+    <rect x="500" y="140" width="470" height="58" rx="22" fill="#ede9fe"/>
+    <rect x="500" y="176" width="470" height="22" fill="#ede9fe"/>
+    <circle cx="537" cy="169" r="17" fill="#7c3aed"/>
+    <path d="M528,165 h18 v11 h-18 z M532,161 h10" fill="none" stroke="#fff" stroke-width="2.5"/>
+    <text x="565" y="177" class="section" fill="#5b21b6">Student VLMs</text>
+    <text x="936" y="177" text-anchor="end" class="frozen">WEIGHTS FROZEN</text>
+
+    <text x="528" y="226" class="label">同一影像＋同一輸出 Schema，分別執行：</text>
+    <rect x="528" y="246" width="414" height="47" rx="11" fill="#f5f3ff" stroke="#ddd6fe"/>
+    <circle cx="551" cy="269" r="8" fill="#8b5cf6"/>
+    <text x="570" y="275" class="body">Gemma 4 31B Instruct</text>
+    <rect x="528" y="303" width="414" height="47" rx="11" fill="#f5f3ff" stroke="#ddd6fe"/>
+    <circle cx="551" cy="326" r="8" fill="#8b5cf6"/>
+    <text x="570" y="332" class="body">Qwen3-VL 32B Instruct</text>
+    <rect x="528" y="360" width="414" height="47" rx="11" fill="#f5f3ff" stroke="#ddd6fe"/>
+    <circle cx="551" cy="383" r="8" fill="#8b5cf6"/>
+    <text x="570" y="389" class="body">Mistral Small 3.1 24B Instruct</text>
+
+    <line x1="528" y1="430" x2="942" y2="430" stroke="#cbd5e1" stroke-width="2"/>
+    <text x="528" y="461" class="label">每個模型各跑兩條隔離的 ablation arm</text>
+
+    <rect x="528" y="480" width="194" height="155" rx="16" fill="#fff1f2" stroke="#fb7185" stroke-width="2"/>
+    <text x="625" y="511" text-anchor="middle" class="label" fill="#be123c">Skill arm</text>
+    <rect x="545" y="528" width="160" height="35" rx="9" fill="#e2e8f0"/>
+    <text x="625" y="551" text-anchor="middle" class="small">原始 Prompt 固定</text>
+    <rect x="545" y="574" width="160" height="42" rx="9" fill="#ffe4e6" stroke="#e11d48"/>
+    <text x="625" y="592" text-anchor="middle" class="small" fill="#be123c">目標 Skill 可更新</text>
+    <text x="625" y="608" text-anchor="middle" class="tiny" fill="#be123c">Cellular Morphology</text>
+
+    <rect x="748" y="480" width="194" height="155" rx="16" fill="#fff1f2" stroke="#fb7185" stroke-width="2"/>
+    <text x="845" y="511" text-anchor="middle" class="label" fill="#be123c">Prompt arm</text>
+    <rect x="765" y="528" width="160" height="35" rx="9" fill="#e2e8f0"/>
+    <text x="845" y="551" text-anchor="middle" class="small">原始 Skills 固定</text>
+    <rect x="765" y="574" width="160" height="42" rx="9" fill="#ffe4e6" stroke="#e11d48"/>
+    <text x="845" y="600" text-anchor="middle" class="small" fill="#be123c">完整 Prompt 可更新</text>
+
+    <rect x="614" y="646" width="242" height="25" rx="12" fill="#7c3aed"/>
+    <text x="735" y="664" text-anchor="middle" class="small white">3 models × 2 arms = 6 cells</text>
+  </g>
+
+  <!-- Optimization loop card -->
+  <g>
+    <rect x="1025" y="140" width="710" height="540" rx="22" class="card" stroke="#0f766e"/>
+    <rect x="1025" y="140" width="710" height="58" rx="22" fill="#ccfbf1"/>
+    <rect x="1025" y="176" width="710" height="22" fill="#ccfbf1"/>
+    <circle cx="1062" cy="169" r="17" fill="#0f766e"/>
+    <path d="M1053,169 a9,9 0 1,0 4,-7 M1057,158 v8 h8" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="1090" y="177" class="section" fill="#115e59">SkillOpt 文字最佳化迴圈</text>
+    <rect x="1616" y="154" width="89" height="31" rx="15" fill="#0f766e"/>
+    <text x="1660" y="176" text-anchor="middle" class="small white">52 steps</text>
+
+    <!-- Six phases -->
+    <rect x="1060" y="232" width="190" height="85" rx="15" fill="#eff6ff" stroke="#60a5fa" stroke-width="2"/>
+    <text x="1080" y="258" class="label" fill="#1d4ed8">1 · ROLLOUT</text>
+    <text x="1080" y="282" class="small muted">Train batch 2,048</text>
+    <text x="1080" y="301" class="small muted">Student 產生 JSON</text>
+
+    <rect x="1300" y="232" width="190" height="85" rx="15" fill="#ecfdf5" stroke="#34d399" stroke-width="2"/>
+    <text x="1320" y="258" class="label" fill="#047857">2 · SCORE</text>
+    <text x="1320" y="282" class="small muted">對照 Teacher ref</text>
+    <text x="1320" y="301" class="small muted">soft / hard + failures</text>
+
+    <rect x="1540" y="232" width="160" height="85" rx="15" fill="#fffbeb" stroke="#fbbf24" stroke-width="2"/>
+    <text x="1560" y="258" class="label" fill="#92400e">3 · REFLECT</text>
+    <text x="1560" y="282" class="small muted">MedGemma 分析</text>
+    <text x="1560" y="301" class="small muted">失敗軌跡</text>
+
+    <rect x="1510" y="382" width="190" height="85" rx="15" fill="#fff7ed" stroke="#fb923c" stroke-width="2"/>
+    <text x="1530" y="408" class="label" fill="#9a3412">4 · AGGREGATE</text>
+    <text x="1530" y="432" class="small muted">合併與排序建議</text>
+    <text x="1530" y="451" class="small muted">選出 1 個文字 patch</text>
+
+    <rect x="1270" y="382" width="190" height="85" rx="15" fill="#fff1f2" stroke="#fb7185" stroke-width="2"/>
+    <text x="1290" y="408" class="label" fill="#be123c">5 · UPDATE</text>
+    <text x="1290" y="432" class="small muted">只改 Skill 或 Prompt</text>
+    <text x="1290" y="451" class="small muted">Student 權重不變</text>
+
+    <rect x="1060" y="382" width="160" height="85" rx="15" fill="#f5f3ff" stroke="#a78bfa" stroke-width="2"/>
+    <text x="1080" y="408" class="label" fill="#6d28d9">6 · GATE</text>
+    <text x="1080" y="432" class="small muted">Valid seen × 64</text>
+    <text x="1080" y="451" class="small muted">Accept / Reject</text>
+
+    <!-- Loop arrows -->
+    <path d="M1250,274 H1282" class="connector" stroke="#059669" marker-end="url(#arrow-green)"/>
+    <path d="M1490,274 H1522" class="connector" stroke="#059669" marker-end="url(#arrow-green)"/>
+    <path d="M1620,317 V363" class="connector" stroke="#059669" marker-end="url(#arrow-green)"/>
+    <path d="M1510,424 H1478" class="connector" stroke="#059669" marker-end="url(#arrow-green)"/>
+    <path d="M1270,424 H1238" class="connector" stroke="#059669" marker-end="url(#arrow-green)"/>
+    <path d="M1140,382 V341 Q1140,335 1146,335 H1180 Q1190,335 1190,325" class="connector" stroke="#059669" marker-end="url(#arrow-green)"/>
+
+    <rect x="1080" y="514" width="620" height="130" rx="16" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2"/>
+    <text x="1104" y="543" class="label">Selection gate 使用 soft score（0–1）</text>
+    <text x="1104" y="572" class="small muted">Schema 10% · Field similarity 40% · Status 20%</text>
+    <text x="1104" y="596" class="small muted">Visible evidence 15% · Summary 10% · Prohibited output 5%</text>
+    <text x="1104" y="624" class="small" fill="#b91c1c">Hard pass：無 blocker 且 soft ≥ 0.85</text>
+  </g>
+
+  <!-- Main cross-card connectors -->
+  <path d="M445,278 H482" class="connector" stroke="#2563eb" marker-end="url(#arrow-blue)"/>
+  <text x="463" y="263" text-anchor="middle" class="tiny" fill="#1d4ed8">影像</text>
+  <path d="M970,312 H1007" class="connector" stroke="#7c3aed" marker-end="url(#arrow-purple)"/>
+  <text x="988" y="296" text-anchor="middle" class="tiny" fill="#6d28d9">輸出</text>
+  <path d="M445,556 C650,706 1070,704 1302,326" class="connector" stroke="#d97706" stroke-dasharray="8 8" marker-end="url(#arrow-slate)"/>
+  <rect x="709" y="679" width="245" height="25" rx="12" fill="#fff7ed" stroke="#fed7aa"/>
+  <text x="831" y="697" text-anchor="middle" class="tiny" fill="#92400e">Teacher references → evaluator</text>
+  <path d="M445,625 C760,742 1300,746 1604,479" class="connector" stroke="#d97706" stroke-dasharray="8 8" marker-end="url(#arrow-slate)"/>
+  <rect x="1030" y="684" width="246" height="25" rx="12" fill="#fff7ed" stroke="#fed7aa"/>
+  <text x="1153" y="702" text-anchor="middle" class="tiny" fill="#92400e">Optimizer calls → text patches</text>
+
+  <!-- Final evaluation band -->
+  <g>
+    <rect x="65" y="755" width="1670" height="330" rx="24" class="card" stroke="#059669"/>
+    <rect x="65" y="755" width="1670" height="58" rx="24" fill="#d1fae5"/>
+    <rect x="65" y="791" width="1670" height="22" fill="#d1fae5"/>
+    <circle cx="102" cy="784" r="17" fill="#059669"/>
+    <path d="M94,784 l6,6 11,-13" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="130" y="792" class="section" fill="#065f46">完整 unseen 測試與實驗輸出</text>
+
+    <rect x="100" y="842" width="350" height="190" rx="18" fill="#f8fafc" stroke="#94a3b8" stroke-width="2"/>
+    <text x="125" y="875" class="label">Baseline S₀</text>
+    <rect x="125" y="895" width="300" height="42" rx="10" fill="#e2e8f0"/>
+    <text x="275" y="921" text-anchor="middle" class="small">原始 Prompt ＋ 原始 Skills</text>
+    <text x="125" y="962" class="small muted">• Student 權重固定</text>
+    <text x="125" y="986" class="small muted">• 先建立各 cell 的基準分數</text>
+    <text x="125" y="1010" class="small muted">• 不是 Teacher 本身的分數</text>
+
+    <path d="M450,937 H502" class="connector" stroke="#059669" marker-end="url(#arrow-green)"/>
+
+    <rect x="520" y="842" width="390" height="190" rx="18" fill="#fff1f2" stroke="#fb7185" stroke-width="2"/>
+    <text x="545" y="875" class="label" fill="#be123c">Best artifact（依 valid seen 選出）</text>
+    <rect x="545" y="895" width="340" height="42" rx="10" fill="#ffe4e6"/>
+    <text x="715" y="921" text-anchor="middle" class="small" fill="#be123c">Best Skill 或 Best Prompt</text>
+    <text x="545" y="962" class="small muted">• 兩條 arm 分開測量，不混合使用</text>
+    <text x="545" y="986" class="small muted">• 與同 cell 的 S₀ 做 paired comparison</text>
+    <text x="545" y="1010" class="small muted">• 輸出 best step、accept/reject 歷程</text>
+
+    <path d="M910,937 H962" class="connector" stroke="#059669" marker-end="url(#arrow-green)"/>
+
+    <rect x="980" y="842" width="330" height="190" rx="18" fill="#ecfdf5" stroke="#34d399" stroke-width="2"/>
+    <text x="1005" y="875" class="label" fill="#047857">Full test · valid_unseen</text>
+    <text x="1285" y="875" text-anchor="end" class="label">13,464</text>
+    <text x="1005" y="912" class="small muted">① internal best-on-test</text>
+    <text x="1005" y="938" class="small muted">② final/last artifact test</text>
+    <text x="1005" y="964" class="small muted">③ external pipeline final_test</text>
+    <line x1="1005" y1="980" x2="1285" y2="980" stroke="#a7f3d0" stroke-width="2"/>
+    <text x="1005" y="1007" class="small" fill="#065f46">報告：soft、hard、Δ vs baseline</text>
+
+    <path d="M1310,937 H1350" class="connector" stroke="#059669" marker-end="url(#arrow-green)"/>
+
+    <rect x="1368" y="842" width="332" height="190" rx="18" fill="#eef2ff" stroke="#818cf8" stroke-width="2"/>
+    <text x="1393" y="875" class="label" fill="#3730a3">最終 3 × 2 Ablation Matrix</text>
+    <line x1="1393" y1="899" x2="1675" y2="899" stroke="#c7d2fe" stroke-width="2"/>
+    <text x="1393" y="925" class="small muted">Gemma 4 31B</text>
+    <text x="1675" y="925" text-anchor="end" class="small">Skill │ Prompt</text>
+    <text x="1393" y="956" class="small muted">Qwen3-VL 32B</text>
+    <text x="1675" y="956" text-anchor="end" class="small">Skill │ Prompt</text>
+    <text x="1393" y="987" class="small muted">Mistral Small 24B</text>
+    <text x="1675" y="987" text-anchor="end" class="small">Skill │ Prompt</text>
+    <rect x="1393" y="1001" width="282" height="20" rx="10" fill="#4f46e5"/>
+    <text x="1534" y="1016" text-anchor="middle" class="tiny white">共 6 組獨立結果</text>
+  </g>
+
+  <!-- Footer -->
+  <text x="70" y="1122" class="small muted">核心解讀：這不是參數微調；最佳化目標是自然語言控制元件，評估目標是與凍結 Teacher reference 的結構化輸出一致性。</text>
+  <text x="1730" y="1122" text-anchor="end" class="small muted">NCHC Summer Intern Project · SkillOpt</text>
+</svg>

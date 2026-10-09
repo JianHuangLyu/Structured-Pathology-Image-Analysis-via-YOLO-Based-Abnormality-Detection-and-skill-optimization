@@ -1,0 +1,188 @@
+# ============================================================
+# Pathology abnormal-region YOLO ablation configuration
+# All train/evaluation hyperparameters are centralized in
+# the "parameters" block below.
+# ============================================================
+
+project:
+  name: pathology_abnormal_region_yolo_ablation
+  prepared_root: ./yolo_prepared
+  output_root: ./yolo_ablation_results
+  seed: 42
+
+datasets:
+  #- name: pathgen
+  #  root: ../intern_dataset/pathgen-1.6M
+  #  annotations: PathGen-1.6M_roi_annotations.jsonl
+  #  default_width: 2048
+  #  default_height: 2048
+
+  - name: refpath
+    root: ../intern_dataset/refpath
+    annotations: refpath.jsonl
+    default_width: null
+    default_height: null
+
+split:
+  train: 0.80
+  val: 0.10
+  test: 0.10
+  strategy: deterministic_hash
+
+dataset_build:
+  link_mode: symlink
+  validate_image_files: true
+  commit_every: 5000
+  class_name: abnormal_region
+
+# ============================================================
+# CENTRAL PARAMETER AREA
+# Only this block normally needs tuning between experiments.
+# Nested groups are flattened before calling Ultralytics.
+# ============================================================
+parameters:
+  training:
+    # ---------- Core training ----------
+    runtime:
+      epochs: 50
+      patience: 12
+      imgsz: 1024
+      batch: 8
+      workers: 6
+      device: 0
+
+      seed: 42
+      deterministic: true
+
+      pretrained: true
+      amp: true
+      cache: false
+
+      verbose: true
+      single_cls: false
+
+    # ---------- Optimizer and adaptive LR ----------
+    optimization:
+      # Use an explicit optimizer so lr0 and momentum are honored.
+      # Recommended choices: AdamW or SGD.
+      optimizer: AdamW
+
+      # cosine = cosine learning-rate decay
+      # linear = Ultralytics default linear decay
+      scheduler: cosine
+
+      # Adam/AdamW commonly starts near 1e-3.
+      lr0: 0.001
+
+      # Final LR = lr0 * lrf = 0.001 * 0.01 = 1e-5.
+      lrf: 0.01
+
+      momentum: 0.9
+      weight_decay: 0.0005
+
+      # Warmup makes early fine-tuning more stable.
+      warmup_epochs: 3.0
+      warmup_momentum: 0.8
+      warmup_bias_lr: 0.1
+
+    # ---------- Detection loss weights ----------
+    loss:
+      box: 7.5
+      cls: 0.5
+      dfl: 1.5
+
+    # ---------- Pathology-safe augmentations ----------
+    augmentation:
+      close_mosaic: 10
+      mosaic: 1.0
+      mixup: 0.0
+      degrees: 0.0
+      translate: 0.1
+      scale: 0.5
+      shear: 0.0
+      perspective: 0.0
+      fliplr: 0.5
+      flipud: 0.5
+      hsv_h: 0.015
+      hsv_s: 0.4
+      hsv_v: 0.4
+
+    # ---------- Checkpoint and result outputs ----------
+    checkpoint:
+      save: true
+      save_period: 5
+      plots: true
+      val: true
+
+  evaluation:
+    runtime:
+      imgsz: 1024
+      batch: 8
+      workers: 6
+      device: 0
+
+    thresholds:
+      conf: 0.001
+      iou: 0.60
+      max_det: 300
+
+    outputs:
+      plots: true
+
+# ============================================================
+# Backbone ablation candidates
+# ============================================================
+models:
+  yolov8n:
+    checkpoint: yolov8n.pt
+    family: YOLOv8-C2f
+    scale: n
+    enabled: true
+
+  yolov8s:
+    checkpoint: yolov8s.pt
+    family: YOLOv8-C2f
+    scale: s
+    enabled: true
+
+  yolov8m:
+    checkpoint: yolov8m.pt
+    family: YOLOv8-C2f
+    scale: m
+    enabled: true
+
+  yolo11n:
+    checkpoint: yolo11n.pt
+    family: YOLO11-C3k2-C2PSA
+    scale: n
+    enabled: true
+
+  yolo11s:
+    checkpoint: yolo11s.pt
+    family: YOLO11-C3k2-C2PSA
+    scale: s
+    enabled: true
+
+  yolo11m:
+    checkpoint: yolo11m.pt
+    family: YOLO11-C3k2-C2PSA
+    scale: m
+    enabled: true
+
+  yolo26n:
+    checkpoint: yolo26n.pt
+    family: YOLO26-End-to-End
+    scale: n
+    enabled: true
+
+  yolo26s:
+    checkpoint: yolo26s.pt
+    family: YOLO26-End-to-End
+    scale: s
+    enabled: true
+
+  yolo26m:
+    checkpoint: yolo26m.pt
+    family: YOLO26-End-to-End
+    scale: m
+    enabled: true

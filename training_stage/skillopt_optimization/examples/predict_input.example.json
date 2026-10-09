@@ -1,0 +1,13 @@
+{
+  "image_path": "/path/to/new_pathology_image.png",
+  "bbox": [128, 96, 640, 608],
+  "bbox_format": "xyxy",
+  "bbox_normalized": false,
+  "context": {
+    "image_type": "ROI",
+    "stain": "H&E",
+    "magnification_or_mpp": "0.5 MPP",
+    "organ_or_site": "Unknown",
+    "roi_label": "ROI-01"
+  }
+}

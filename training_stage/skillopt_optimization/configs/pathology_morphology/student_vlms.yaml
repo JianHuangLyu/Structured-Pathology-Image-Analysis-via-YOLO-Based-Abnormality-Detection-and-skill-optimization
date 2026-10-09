@@ -1,0 +1,105 @@
+version: 2
+
+# The automatic runner loads the frozen Teacher first, creates every missing
+# reference, stops it, and then reuses the GPU for one Student at a time.
+teacher:
+  key: medgemma_1_5_4b
+  model_id: google/medgemma-1.5-4b-it
+  local_snapshot: models/medgemma-1.5-4b-it
+  parameter_scale: 4B
+  family: MedGemma 1.5
+  dtype: auto
+  max_model_len: 32768
+  minimum_free_gib: 20
+  trust_remote_code: false
+  # XGrammar otherwise permits unbounded JSON whitespace. MedGemma can keep
+  # emitting that whitespace until max_tokens even after the report is done.
+  vllm_args:
+    - --structured-outputs-config
+    - '{"backend":"xgrammar","disable_any_whitespace":true}'
+
+# Every model is evaluated through the same OpenAI-compatible image+text API.
+# The automatic runner downloads and serves these sequentially. The endpoint
+# variables remain available for the manual/external-endpoint runner.
+models:
+  - key: gemma4_31b
+    model_id: google/gemma-4-31B-it
+    endpoint_env: STUDENT_GEMMA4_31B_BASE_URL
+    api_key_env: STUDENT_GEMMA4_31B_API_KEY
+    parameter_scale: 31B
+    family: Gemma 4
+    local_snapshot: models/gemma-4-31B-it
+    dtype: auto
+    max_model_len: 32768
+    minimum_free_gib: 80
+    trust_remote_code: false
+
+  - key: qwen3_vl_32b
+    model_id: Qwen/Qwen3-VL-32B-Instruct
+    endpoint_env: STUDENT_QWEN3_VL_32B_BASE_URL
+    api_key_env: STUDENT_QWEN3_VL_32B_API_KEY
+    parameter_scale: 32B
+    family: Qwen3-VL
+    local_snapshot: models/qwen3-vl-32b-instruct
+    dtype: auto
+    max_model_len: 32768
+    minimum_free_gib: 80
+    trust_remote_code: false
+
+  - key: mistral_small_3_1_24b
+    model_id: mistralai/Mistral-Small-3.1-24B-Instruct-2503
+    endpoint_env: STUDENT_MISTRAL_SMALL_3_1_24B_BASE_URL
+    api_key_env: STUDENT_MISTRAL_SMALL_3_1_24B_API_KEY
+    parameter_scale: 24B
+    family: Mistral Small 3.1
+    local_snapshot: models/mistral-small-3.1-24b-instruct-2503
+    dtype: auto
+    max_model_len: 32768
+    minimum_free_gib: 60
+    trust_remote_code: false
+
+  # Matched-scale, general-purpose non-medical VLM Student for comparison
+  # against the frozen MedGemma 1.5 4B Teacher. Pin the upstream revision so
+  # remote model code and weights are reproducible across Slurm requeues.
+  - key: phi_3_5_vision
+    model_id: microsoft/Phi-3.5-vision-instruct
+    endpoint_env: STUDENT_PHI_3_5_VISION_BASE_URL
+    api_key_env: STUDENT_PHI_3_5_VISION_API_KEY
+    parameter_scale: 4.2B
+    family: Phi 3.5 Vision
+    local_snapshot: models/phi-3.5-vision-instruct
+    revision: 12b77fb40b63a2c73c68243d3f767aab688a1b2a
+    dtype: auto
+    # The fixed pathology context is about 20.8K tokens before generation.
+    # Keep the common 12K output budget without crossing the serving window.
+    max_model_len: 65536
+    minimum_free_gib: 20
+    trust_remote_code: true
+    # Four crops preserve pathology ROI detail while limiting image tokens.
+    vllm_args:
+      - --mm-processor-kwargs
+      - '{"num_crops":4}'
+
+#  - key: llama_3_2_11b_vision
+#    model_id: meta-llama/Llama-3.2-11B-Vision-Instruct
+#    endpoint_env: STUDENT_LLAMA_3_2_11B_VISION_BASE_URL
+#    api_key_env: STUDENT_LLAMA_3_2_11B_VISION_API_KEY
+#    parameter_scale: 11B
+#    family: Llama 3.2 Vision
+#    local_snapshot: models/llama-3.2-11b-vision-instruct
+#    dtype: auto
+#    max_model_len: 32768
+#    minimum_free_gib: 35
+#    trust_remote_code: false
+
+#  - key: phi_4_multimodal
+#    model_id: microsoft/Phi-4-multimodal-instruct
+#    endpoint_env: STUDENT_PHI_4_MULTIMODAL_BASE_URL
+#    api_key_env: STUDENT_PHI_4_MULTIMODAL_API_KEY
+#    parameter_scale: 5.6B
+#    family: Phi-4 Multimodal
+#    local_snapshot: models/phi-4-multimodal-instruct
+#    dtype: auto
+#    max_model_len: 32768
+#    minimum_free_gib: 30
+#    trust_remote_code: true
