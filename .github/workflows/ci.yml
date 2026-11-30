@@ -45,7 +45,12 @@ jobs:
         run: for f in training_stage/data_preprocessing/*.sh training_stage/yolo_localization/*.sh training_stage/skillopt_optimization/*.sh; do bash -n "$f"; done
       - name: Validate Teacher/Student Prompt and Skill snapshots
         working-directory: training_stage/skillopt_optimization
-        run: python run.py vlm-inputs validate
+        # Git only tracks the executable bit, so a fresh checkout leaves the frozen
+        # Teacher snapshot writable (0644). Re-apply the read-only mode that
+        # `vlm-inputs initialize` sets locally; content is still checked by SHA-256.
+        run: |
+          find vlm_inputs/teacher -type f -exec chmod a-w {} +
+          python run.py vlm-inputs validate
       - name: Run SkillOpt tests
         working-directory: training_stage/skillopt_optimization
         run: PYTHONPATH=.:tests python -m unittest discover -v -s tests
